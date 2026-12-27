@@ -60,6 +60,27 @@
     if (name && date && body.endsWith(date)) return { name, date };
   }
 
+  // Zotero 11 supplies rectangles instead of overlay.word. Recover the text
+  // from the PDF glyphs. Cache just the matching run for each visible link.
+  const wordsByOverlay = new WeakMap();
+  function citationWord(page, overlay) {
+    if (overlay.word?.length) return overlay.word;
+    const rects = overlay.position?.rects;
+    if (!rects?.length || !page.chars?.length) return [];
+    const prior = wordsByOverlay.get(overlay);
+    if (prior?.chars === page.chars) return prior.word;
+    const word = [];
+    for (let i = 0; i < page.chars.length; i++) {
+      const ch = page.chars[i], r = ch.rect;
+      if (!r) continue;
+      if (rects.some(rect => contains(rect, (r[0] + r[2]) / 2, (r[1] + r[3]) / 2))) {
+        word.push({ c: ch.c, spaceAfter: ch.spaceAfter, offset: i });
+      } else if (word.length) break;
+    }
+    wordsByOverlay.set(overlay, { chars: page.chars, word });
+    return word;
+  }
+
   // Mark the whole clickable author/year, including the spaces between PDF
   // words. A wrapped reference gets a separate underline on each line.
   function citationRects(page) {
@@ -88,10 +109,11 @@
     }
     for (const overlay of page.overlays || []) {
       if (overlay.type !== "citation" || !overlay.references?.length) continue;
-      const index = overlay.word?.[0]?.offset;
+      const word = citationWord(page, overlay);
+      const index = word[0]?.offset;
       const marker = chars[index] && markerAt(chars, index);
       if (!marker) {
-        if (year.test(textOf(overlay.word)) || /^\d+$/.test(textOf(overlay.word))) {
+        if (year.test(textOf(word)) || /^\d+$/.test(textOf(word))) {
           rects.push(...(overlay.position?.rects || []));
         }
         continue;
@@ -236,7 +258,7 @@
     });
     const marker = markerAt(chars, index);
     if (overlay?.type === "citation" && overlay.references?.length) {
-      return { label: marker?.label || textOf(overlay.word) || "Citation", refs: overlay.references };
+      return { label: marker?.label || textOf(citationWord(page, overlay)) || "Citation", refs: overlay.references };
     }
     if (!overlay) {
       for (const item of page.overlays || []) {
@@ -244,9 +266,9 @@
             item.position.rects.some(rect => contains(rect, x, y))) {
           return { label: "Reference", refs: item.references };
         }
-        const offset = item.word?.[0]?.offset;
-        if (marker && item.type === "citation" && item.references?.length &&
-            marker.start <= offset && offset <= marker.end) {
+        if (!marker || item.type !== "citation" || !item.references?.length) continue;
+        const offset = citationWord(page, item)[0]?.offset;
+        if (marker.start <= offset && offset <= marker.end) {
           return { label: marker.label, refs: item.references };
         }
       }
@@ -309,12 +331,12 @@
       for (let j = i + 1; j < Math.min(i + 12, lines.length); j++) {
         const next = lines[j];
         // A hanging indent often makes PDF.js flag the first line of a
-        // numbered entry as its own paragraph, even before the title or year.
-        const continuation = prefix && next.rect[0] > line.rect[0] + 2;
+        // entry as its own paragraph, even before the title or year.
+        const continuation = next.rect[0] > line.rect[0] + 2 && next.rect[1] < line.rect[1];
         if (numbered.test(next.text) || heading.test(next.text) ||
             next.pageIndex !== line.pageIndex || (lines[j - 1].paragraph && !continuation) ||
             /^\d{1,4}$/.test(next.text) ||
-            (!prefix && /^[\p{Lu}][\p{L}’'-]+,\s+\p{Lu}/u.test(next.text))) break;
+            (!prefix && !continuation && /^[\p{Lu}][\p{L}’'-]+,\s+\p{Lu}/u.test(next.text))) break;
         text += " " + next.text;
       }
       if (text.length < 16 || text.length > 1800 || (query.date && !text.includes(query.date))) continue;
@@ -422,7 +444,12 @@
         // state. Consume just the pending action that would jump to the PDF.
         if (hit.refs && !dispatch(onCitation, context, hit.label, hit.refs)) return;
         if (view._clearPointerAction) view._clearPointerAction();
-        else view.cancel();
+        else {
+          // The older cancel() touches selection state and can leave a stale
+          // down position. Clear the same two fields as native pointerup.
+          view.pointerDownPosition = null;
+          view.action = null;
+        }
         if (hit.refs) return;
         const current = ++serial;
         const valid = () => current === serial;

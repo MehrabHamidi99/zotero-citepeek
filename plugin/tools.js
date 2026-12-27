@@ -94,7 +94,8 @@
       if (!entries?.length) throw new Error("No bibliography");
       return entries.join("").trim();
     } finally {
-      engine.free();
+      // Zotero 11 removed the no-op cleanup method from the JS engine.
+      engine.free?.();
     }
   }
 

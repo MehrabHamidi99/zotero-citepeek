@@ -382,9 +382,10 @@
             (result.attached ? " with PDF" : "") + " · " + picker.title);
           if (!result.warning) {
             form.replaceChildren(status);
-            button(form, "Show in Zotero", () => {
+            button(form, "Show in Zotero", async b => {
+              b.disabled = true;
+              await CP.library.showItem(Zotero, reader, result.itemID);
               dismiss();
-              return Zotero.getMainWindow().ZoteroPane.selectItem(result.itemID);
             });
             return;
           }

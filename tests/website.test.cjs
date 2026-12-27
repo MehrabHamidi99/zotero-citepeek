@@ -63,3 +63,10 @@ test("publishing the GitHub release switches both download links to the versione
   assert.equal(get.href, repo + "/releases/download/v0.1.0/citepeek-0.1.0.xpi");
   assert.equal(release.children[1].href, get.href);
 });
+
+test("the compatibility update replaces the original single-version installer", async () => {
+  const next = { tag_name: "v0.2.0", assets: [{ name: "citepeek-0.2.0.xpi", state: "uploaded" }] };
+  const { get, release } = await simulate([next, stable]);
+  assert.equal(get.href, repo + "/releases/download/v0.2.0/citepeek-0.2.0.xpi");
+  assert.match(release.children[2], /Zotero 6–11/);
+});

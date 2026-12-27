@@ -91,3 +91,9 @@ test("CSL bibliographies use a temporary record and release the engine on failur
   await assert.rejects(tools.cite({ title: "Sample", authors: [] }, "apa"), /Style failed/);
   assert.ok(freed);
 });
+
+test("the Zotero 11 citation engine works without a free method", async () => {
+  const engine = { sys: {}, updateItems() {}, makeBibliography() { return [{}, ["Sample (2025)."]]; } };
+  const { tools } = load({ Styles: { init() {}, get: () => ({ getCiteProc: () => engine }) } });
+  assert.equal(await tools.cite({ title: "Sample", authors: [] }, "apa"), "Sample (2025).");
+});

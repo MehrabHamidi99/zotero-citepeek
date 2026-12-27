@@ -2,6 +2,10 @@
 
 ## How the reader works
 
+One XPI contains both [supported manifest formats](https://www.zotero.org/support/dev/zotero_7_for_developers). Zotero 6 reads `install.rdf` and passes an nsIURI to `plugin/bootstrap.js`, which loads the modules under `legacy/`. Zotero 7–11 read `manifest.json` and pass a string root URI. Both paths use `plugin/library.js`. Keep this shared file and the entry point compatible with Gecko 60. The update manifest includes Zotero's app version range and the separate Gecko 60.9 range for Zotero 6.
+
+The legacy reader uses a single PDF.js iframe and its text extractor. In Zotero 7–11, the reader uses separate frames for the interface and PDF views. [Zotero 11](https://www.zotero.org/support/dev/zotero_11_for_developers) can have several main windows, including ones with no library view. Select the saved item in the owning window if it has a library, with the app's active library as a fallback.
+
 Zotero loads `plugin/bootstrap.js` and the modules it registers. The PDF reader adapter listens for clicks on Zotero's processed PDF overlays. It adds temporary underlines on rendered pages and removes listeners when a view closes. It uses internal reader APIs, so test against an actual Zotero installation before expanding the version range.
 
 ```mermaid
@@ -50,7 +54,8 @@ Python 3.9+ builds the XPI. Node.js 22+ runs the test suite. Neither step uses a
 ```sh
 node --test tests/*.test.cjs
 python3 scripts/build.py
-unzip -t dist/citepeek-*.xpi
+python3 tests/package.py
+for xpi in dist/citepeek-*.xpi; do unzip -t "$xpi"; done
 (cd dist && shasum -a 256 -c SHA256SUMS)
 ```
 
@@ -68,23 +73,25 @@ Use a test profile with a separate data directory. Create a collection and a sub
 4. Inspect the section outline offline. With local Ollama available, check a generated point against its source. With Ollama unavailable, verify that excerpts still work.
 5. Disable the plugin and check that the toolbar, decorations and click handlers are gone. Record the Zotero version and operating system alongside any issue.
 
-## Publish the first release
+For Zotero 6, test the legacy popup and its collection picker, attachment, library selection and selected-text lookup. For Zotero 11, also open a PDF in a new window without a library view and verify **Show in Zotero** selects the right record. On a Windows or Linux machine, run the same tests before claiming platform-specific verification.
+
+## Publish a verified draft
 
 1. Review [GitHub Actions](https://github.com/MehrabHamidi99/zotero-citepeek/actions) and the smoke tests above.
-2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the **CitePeek 0.1.0** draft. Check the tag `v0.1.0` and the three assets `citepeek-0.1.0.xpi`, `updates.json` and `SHA256SUMS`.
+2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the **CitePeek 0.2.0** draft. Check the tag `v0.2.0` and the three assets `citepeek-0.2.0.xpi`, `updates.json` and `SHA256SUMS`.
 3. Leave **Set as a pre-release** unchecked. Select **Set as the latest release** if offered. Click **Publish release**. [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) cover the controls.
 4. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.
 5. Share the website URL. To reach the Zotero community, consider posting the download, supported versions and privacy information in the [Zotero Forums](https://forums.zotero.org/). A forum post is optional.
 
 ## Prepare a future release
 
-Bump `version` in `plugin/manifest.json`. Update the example filename in the README and write the new release notes. Commit and push the changes. Once the tests pass, build from the same clean commit and create a draft with the [GitHub CLI](https://cli.github.com/).
+Bump `version` in `plugin/manifest.json` and `em:version` in `legacy/install.rdf`. Update the example filename in the README and write the new release notes. Commit and push the changes. Once the tests pass, build from the same clean commit and create a draft with the [GitHub CLI](https://cli.github.com/).
 
 ```sh
 python3 scripts/build.py
 version=$(node -p "require('./plugin/manifest.json').version")
 gh release create "v$version" "dist/citepeek-$version.xpi" dist/updates.json dist/SHA256SUMS \
-  --title "CitePeek $version for Zotero 10" --notes-file RELEASE_NOTES.md \
+  --title "CitePeek $version for Zotero 6–11" --notes-file RELEASE_NOTES.md \
   --target "$(git rev-parse HEAD)" --draft
 ```
 

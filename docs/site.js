@@ -20,13 +20,13 @@ buttons.forEach((button, index) => {
 // static links remain usable if GitHub is offline or rate-limits the request.
 async function loadRelease() {
   const repo = "MehrabHamidi99/zotero-citepeek";
-  const response = await fetch("https://api.github.com/repos/" + repo + "/releases?per_page=20", { credentials: "omit" });
+  const response = await fetch("https://api.github.com/repos/" + repo + "/releases?per_page=20", { credentials: "omit", cache: "no-store" });
   if (!response.ok) return;
   const releases = await response.json();
   const release = releases.find(r => !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name));
   const status = document.getElementById("release");
   if (!release) {
-    status.firstChild.textContent = "The first XPI is being prepared. Check ";
+    status.firstChild.textContent = "Check ";
     return;
   }
   const version = release.tag_name.slice(1);
@@ -35,7 +35,8 @@ async function loadRelease() {
   const link = document.createElement("a");
   link.href = "https://github.com/" + repo + "/releases/download/" + release.tag_name + "/" + filename;
   link.textContent = filename;
-  status.replaceChildren("Download ", link, " for Zotero 10.0.x on desktop. Keep the file zipped.");
+  const range = version === "0.1.0" ? "10.0.x" : "6–11";
+  status.replaceChildren("Download ", link, " for Zotero " + range + " on desktop. Keep the file zipped.");
   const get = document.getElementById("get");
   get.firstChild.textContent = "Download " + release.tag_name + " ";
   get.href = link.href;

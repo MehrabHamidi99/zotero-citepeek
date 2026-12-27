@@ -1,6 +1,7 @@
 (function (CP) {
   "use strict";
 
+  // This module is also loaded by Zotero 6 (Gecko 60).
   // Use Zotero keys instead of localized names or paths, which change on rename.
   function libraryKey(library) {
     return library.libraryType === "user" ? "user" : "group-" + library.groupID;
@@ -42,7 +43,7 @@
 
   function identifiers(paper) {
     const doi = doiValue(paper.doi);
-    const doiID = doi.match(/^10\.48550\/arxiv\.(.+)$/i)?.[1];
+    const doiID = (doi.match(/^10\.48550\/arxiv\.(.+)$/i) || [])[1];
     const arxiv = paper.arxivId || doiID || "";
     const validID = /^(?:\d{2}(?:0[1-9]|1[0-2])\.\d{4,5}|[a-z][a-z-]{1,20}\/\d{2}(?:0[1-9]|1[0-2])\d{3})(?:v[1-9]\d*)?$/i;
     if (arxiv && !validID.test(arxiv)) {
@@ -51,7 +52,7 @@
     if (doiID && arxivValue(doiID) !== arxivValue(arxiv)) {
       throw new Error("The arXiv identifier and DOI refer to different papers.");
     }
-    if (!paper.title?.trim() || (!arxiv && !doi)) {
+    if (!(paper.title || "").trim() || (!arxiv && !doi)) {
       throw new Error("Saving requires a title and a DOI or arXiv identifier.");
     }
     const base = arxiv.replace(/v\d+$/i, "");
@@ -80,9 +81,9 @@
     for (const item of candidates) {
       if (item.libraryID !== libraryID || item.deleted || !item.isRegularItem()) continue;
       const extra = item.getField("extra");
-      const doiFields = [item.getField("DOI"), item.getField("url"), extra.match(/^doi:\s*(.+)$/im)?.[1]];
+      const doiFields = [item.getField("DOI"), item.getField("url"), (extra.match(/^doi:\s*(.+)$/im) || [])[1]];
       if (doiFields.some(value => doiValue(value).toLowerCase() === doi.toLowerCase())) return item;
-      const ids = [item.getField("archiveID"), ...doiFields, extra.match(/^arxiv:\s*(.+)$/im)?.[1]];
+      const ids = [item.getField("archiveID"), ...doiFields, (extra.match(/^arxiv:\s*(.+)$/im) || [])[1]];
       if (base && ids.some(value => value && arxivValue(doiValue(value) || value) === base.toLowerCase())) {
         preprint = item;
       }
@@ -122,7 +123,7 @@
     for (const [field, value] of Object.entries(fields)) {
       if (value && Z.ItemFields.isValidForType(field, item.itemTypeID)) item.setField(field, value);
     }
-    const creators = paper.creators?.length
+    const creators = paper.creators && paper.creators.length
       ? paper.creators.map(creator => ({ ...creator, creatorType: "author" }))
       : (paper.authors || []).filter(Boolean).map(name => Z.Utilities.cleanAuthor(name, "author", name.includes(",")));
     if (creators.length) item.setCreators(creators);
@@ -184,5 +185,31 @@
     return result;
   }
 
-  CP.library = { destinations, save };
+  async function showItem(Z, reader, itemID) {
+    // A reader can move between windows, so resolve its owner at click time.
+    const owner = reader && reader._window;
+    let pane = owner && !owner.closed && owner.ZoteroPane;
+    if (Z.Utilities.Internal && Z.Utilities.Internal.getActiveZoteroPaneOrOpen) {
+      // Zotero 11 can have reader-only windows. selectItem chooses the tab
+      // showing the saved item's library, creating a library tab if needed.
+      if (!pane || !pane.libraryView) pane = await Z.Utilities.Internal.getActiveZoteroPaneOrOpen();
+      await pane.loadedPromise;
+    } else {
+      // In 7–10 detached readers survive closing the Mac main window.
+      // openMainWindow returns void, and the trees load after window load.
+      if (!pane) pane = Z.getActiveZoteroPane();
+      if (!pane) Z.openMainWindow();
+      for (let i = 0; !pane || !pane.collectionsView || !pane.itemsView; i++) {
+        if (i === 100) throw new Error("The Zotero library window did not finish opening.");
+        await Z.Promise.delay(100);
+        pane = Z.getActiveZoteroPane();
+      }
+      await pane.itemsView.waitForLoad();
+    }
+    // Older selectItem implementations return undefined on success.
+    if (await pane.selectItem(itemID) === false) throw new Error("Could not select the saved item.");
+    pane.document.defaultView.focus();
+  }
+
+  CP.library = { destinations, save, showItem };
 })(CitePeek);

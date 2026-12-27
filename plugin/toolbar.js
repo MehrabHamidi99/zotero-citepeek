@@ -6,9 +6,10 @@
     const view = reader._internalReader;
     if (!view) return;
     const automatic = id === "auto";
-    view.setLightTheme(automatic ? initial.light : null);
-    view.setDarkTheme(automatic ? initial.dark : id === "night" ? "black" : "dark");
-    view.setColorScheme(automatic ? initial.scheme : id === "light" ? "light" : "dark");
+    // Zotero 7 supports color schemes but has no separate PDF theme API.
+    view.setLightTheme?.(automatic ? initial.light : null);
+    view.setDarkTheme?.(automatic ? initial.dark : id === "night" ? "black" : "dark");
+    view.setColorScheme?.(automatic ? initial.scheme : id === "light" ? "light" : "dark");
   }
 
   function toolbar({ reader, doc, append }) {
@@ -115,6 +116,7 @@
         () => CP.reader.toggleLinks(reader));
       group("Reading mode");
       for (const [id, title] of [["auto", "Use Zotero theme"], ["light", "Light"], ["dark", "Dark"], ["night", "Night"]]) {
+        if (id === "night" && !reader._internalReader?.setDarkTheme) continue;
         action(title, () => {
           const state = reader._internalReader._state;
           initial ||= { light: state.lightTheme?.id, dark: state.darkTheme?.id, scheme: state.colorScheme };
@@ -141,7 +143,7 @@
 
   function start(id) {
     Zotero.Reader.registerEventListener("renderToolbar", toolbar, id);
-    for (const reader of Zotero.Reader._readers) {
+    for (const reader of Zotero.Reader._readers || []) {
       const doc = reader._iframeWindow?.document;
       const target = doc?.querySelector(".toolbar .end .custom-sections");
       if (target) toolbar({ reader, doc, append: node => target.append(node) });

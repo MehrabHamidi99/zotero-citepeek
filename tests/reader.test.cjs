@@ -388,3 +388,27 @@ test("numbered internal links underline an entire group once and preserve indivi
   assert.equal(api.resolveClick(page, overlays[0], [4.5, 0.5]).query.number, 13);
   assert.equal(api.resolveClick(page, overlays[1], [7.5, 0.5]).query.number, 7);
 });
+
+test("Zotero 11 recovers citation labels and intervening clicks from rectangles alone", () => {
+  const api = adapter();
+  const chars = glyphs("Read (Rivera et al., 2024) now.");
+  const ref = { text: "Rivera (2024). Sample." };
+  const overlay = { type: "citation", position: { rects: [[5, 0, 11, 1]] }, references: [ref] };
+  const page = { chars, overlays: [overlay] };
+  const [line] = api.citationRects(page);
+  assert.equal(line[0], 4);
+  assert.equal(line[2], chars.findIndex(c => c.c === ")") + 1);
+  assert.equal(api.resolveClick(page, overlay, [6, 0.5]).label, "(Rivera et al., 2024)");
+  assert.equal(api.resolveClick(page, undefined, [13.5, 0.5]).refs[0], ref);
+});
+
+test("Zotero 7–9 click completion clears both native fields without calling cancel", async t => {
+  const overlay = { type: "citation", references: [{ text: "Sample paper" }] };
+  const s = await setup(t, ["[5]"], overlay);
+  delete s.view._clearPointerAction;
+  s.view.cancel = () => assert.fail("legacy cancellation resets the selection");
+  s.click(1);
+  assert.equal(s.calls.length, 1);
+  assert.equal(s.view.pointerDownPosition, null);
+  assert.equal(s.view.action, null);
+});

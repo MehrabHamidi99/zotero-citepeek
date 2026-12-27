@@ -210,3 +210,13 @@ test("toolbar toggle opens offline, jumps to the clicked passage, and removes un
   assert.ok(panel.removed);
   assert.equal(doc.defaultView.events.unload, undefined);
 });
+
+test("Zotero 7 without Intl.Segmenter keeps separate sentences with source coordinates", async () => {
+  const CitePeek = {};
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, "../plugin/outline.js"), "utf8"), { CitePeek, Intl: {} });
+  const { reader } = makeReader([[first + " " + second]]);
+  const { sections } = await CitePeek.outline.readDocument(reader, active, progress);
+  const passages = sections.flatMap(s => s.passages);
+  assert.deepEqual(Array.from(passages, p => p.text).sort(), [first, second].sort());
+  assert.ok(passages.every(p => p.location.position.rects.length));
+});

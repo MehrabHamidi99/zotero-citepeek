@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RDF xmlns="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:em="http://www.mozilla.org/2004/em-rdf#">
+  <Description about="urn:mozilla:install-manifest">
+    <em:id>citepeek@mehrabhamidi99.github.io</em:id>
+    <em:name>CitePeek</em:name>
+    <em:version>0.2.0</em:version>
+    <em:type>2</em:type>
+    <em:bootstrap>true</em:bootstrap>
+    <em:creator>MehrabHamidi99</em:creator>
+    <em:homepageURL>https://mehrabhamidi99.github.io/zotero-citepeek/</em:homepageURL>
+    <em:updateURL>https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json</em:updateURL>
+    <em:description>Preview references in the PDF reader and save papers to Zotero collections.</em:description>
+    <em:targetApplication>
+      <Description>
+        <em:id>zotero@chnm.gmu.edu</em:id>
+        <em:minVersion>6.0</em:minVersion>
+        <em:maxVersion>6.0.*</em:maxVersion>
+      </Description>
+    </em:targetApplication>
+  </Description>
+</RDF>

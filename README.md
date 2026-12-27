@@ -6,17 +6,27 @@ Click a citation in a PDF, read the abstract and save the paper to a Zotero coll
 
 ![CitePeek showing the title, abstract, citation links, arXiv PDF and bibliography jump for a reference in Zotero](docs/preview.png)
 
-## Install
+## Install or update
 
-**Supported versions** are Zotero **10.0.x** on desktop. Tested on macOS with Zotero 10.0.11. Windows and Linux reports are welcome.
+**[Download CitePeek 0.2.0 for Zotero 6–11](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi)**. The same XPI works across these desktop releases. You can install it over 0.1.0, including after Zotero 11 disabled the older plugin.
 
-1. Open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and download the **`.xpi`** file under **Assets**. If there is no published release yet, [build it from source](#build-from-source).
-2. In Zotero, choose **Tools → Plugins**. Drag the downloaded XPI into the Plugins window and confirm. You can also use the gear menu and **Install Plugin From File…**. Keep the XPI intact. [Zotero's plugin guide](https://www.zotero.org/support/plugins) covers installation and removal.
-3. Open the [practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) **inside Zotero**. Click the blue **[1]** on page 1. Choose **Show more** to read the full abstract. Click the title to open the article or press **Esc** to keep reading.
+1. In **Zotero 7–11**, open **Tools → Plugins**. In **Zotero 6**, open **Tools → Add-ons**.
+2. Drag the downloaded XPI into that window and confirm. Keep the XPI intact. Restart Zotero if prompted. [Zotero's plugin guide](https://www.zotero.org/support/plugins) covers installation and removal.
+3. Open the [practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) inside Zotero. Click **[1]** on page 1. Click the title to open the paper or press **Esc** to keep reading.
+
+| Zotero desktop | Reader support | Tested versions on macOS |
+| --- | --- | --- |
+| 11 | Modern reader, including separate reader windows and library tabs | 11.0 |
+| 7–10 | Modern reader, including citation formatting, discovery and section outlines. The Night theme is available when supported by Zotero. | 7.0, 7.0.32, 8.0, 8.0.5, 9.0, 9.0.6, 10.0, 10.0.11 |
+| 6 | Citation popups, selected-text lookup, abstracts, bibliography jumps, collection saving and arXiv PDF attachments | 6.0.37 |
+
+Windows and Linux testing is welcome. Use the final 6.0.37 patch for legacy installations where possible. [Zotero 6 introduced the built-in PDF reader](https://www.zotero.org/blog/zotero-6/). Earlier releases lack the reader this plugin extends.
 
 ## Save an arXiv paper
 
-Choose **Save** in the card. Select a collection such as **My Library / Literature / Transformers**, then choose **Save + PDF**. CitePeek creates a Zotero item and attaches the arXiv PDF. The next save starts in the last collection you used. You can switch collections before confirming.
+In Zotero 7–11 choose **Save** in the card. Select a collection such as **My Library / Literature / Transformers**, then choose **Save + PDF**. CitePeek creates a Zotero item and attaches the arXiv PDF. The next save starts in the last collection you used. You can switch collections before confirming.
+
+In Zotero 6 the collection picker is already in the popup. Pick the destination and click **Save + arXiv PDF**. If the reference is missing, select the full reference, DOI, arXiv ID or title and click **CitePeek**.
 
 ![Save an arXiv PDF into a nested Zotero collection](docs/save.png)
 
@@ -26,6 +36,8 @@ Choose **Save** in the card. Select a collection such as **My Library / Literatu
 - Check the title and authors before saving. When results are ambiguous, try a different match or **Edit lookup** and enter the DOI.
 
 ## Reading in Zotero
+
+These controls apply to Zotero 7–11.
 
 | To do this | Use this control |
 | --- | --- |
@@ -50,7 +62,7 @@ For generated summaries, run a current version of [Ollama](https://ollama.com/do
 CitePeek is an independent project. It uses Zotero for your library and annotations, public indexes for discovery, and an optional local model for summaries. It does not connect to a Google account, sync with a Scholar library, or run Google's proprietary AI.
 
 - A lookup can send the selected reference, a title, author, year or identifier to [OpenAlex](https://openalex.org/), [Crossref](https://www.crossref.org/), [DataCite](https://datacite.org/) or [Europe PMC](https://europepmc.org/). These services see normal network information, including your IP address. Avoid looking up confidential text. The plugin does not upload your whole PDF to these services.
-- Metadata results are cached in memory for up to 15 minutes. Abstracts, versions and preprint matches depend on provider coverage. Citation counts come from OpenAlex and can differ from Google Scholar. Public services may limit requests. **Search Google Scholar** opens a browser search only when clicked.
+- In Zotero 7–11, metadata results are cached in memory for up to 15 minutes. Abstracts, versions and preprint matches depend on provider coverage. Citation counts come from OpenAlex and can differ from Google Scholar. Public services may limit requests. **Search Google Scholar** opens a browser search only when clicked.
 - Saving a PDF contacts arXiv. Zotero's own sync settings apply to saved items. Zotero checks GitHub for plugin updates. CitePeek has no analytics or developer-operated server.
 - **Local AI** lists models at `127.0.0.1:11434` and checks for local text support. **Summarize** sends the chosen section excerpts to that local Ollama process. No model is bundled or downloaded automatically.
 - Automatic detection works best with selectable text and a structured bibliography. Scans need OCR. If a citation is missing or the match looks wrong, use selection or manual lookup.
@@ -63,7 +75,7 @@ Download the [source ZIP](https://github.com/MehrabHamidi99/zotero-citepeek/arch
 python3 scripts/build.py
 ```
 
-On Windows, `py -3 scripts/build.py` also works. Install the resulting `dist/citepeek-0.1.0.xpi` using the steps above. Building the plugin requires no third-party packages.
+On Windows, `py -3 scripts/build.py` also works. Install the resulting `dist/citepeek-0.2.0.xpi` using the steps above. Building the plugin requires no third-party packages.
 
 See the [development and release guide](DEVELOPMENT.md) for testing, architecture and publishing. To report a missed reference, include your Zotero version, operating system, citation label and a public PDF link if available. Please keep private PDFs and library information out of public issues.
 

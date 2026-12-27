@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "CitePeek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Click citations in Zotero PDFs to preview, explore, cite and save papers. Read section outlines and follow figures without losing your place.",
   "author": "MehrabHamidi99",
   "homepage_url": "https://mehrabhamidi99.github.io/zotero-citepeek/",
@@ -10,8 +10,8 @@
     "zotero": {
       "id": "citepeek@mehrabhamidi99.github.io",
       "update_url": "https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json",
-      "strict_min_version": "10.0",
-      "strict_max_version": "10.0.*"
+      "strict_min_version": "7.0",
+      "strict_max_version": "11.*"
     }
   }
 }

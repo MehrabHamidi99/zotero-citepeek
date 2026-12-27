@@ -247,3 +247,58 @@ test("invalid IDs, inaccessible libraries and removed collections never fall bac
   assert.equal(items.length, 0);
   assert.equal(downloads.length, 0);
 });
+
+function libraryPane(calls) {
+  return {
+    document: { defaultView: { focus() { calls.push("focus"); } } },
+    async selectItem(...args) { calls.push(args); }
+  };
+}
+
+test("Show in Zotero uses the current reader owner and lets Zotero 11 choose the matching library tab", async () => {
+  const { Z, showItem } = setup();
+  const calls = [];
+  Z.Utilities.Internal = { getActiveZoteroPaneOrOpen() { assert.fail("Unexpected fallback"); } };
+  const pane = libraryPane(calls);
+  pane.libraryView = {};
+  pane.loadedPromise = Promise.resolve().then(() => calls.push("ready"));
+  await showItem(Z, { _window: { ZoteroPane: pane } }, 72);
+  assert.deepEqual(calls, ["ready", [72], "focus"]);
+});
+
+test("Zotero 11 reader-only windows use the native open-or-focus library action", async () => {
+  const { Z, showItem } = setup();
+  const calls = [];
+  Z.Utilities.Internal = {
+    async getActiveZoteroPaneOrOpen() { calls.push("resolve pane"); return libraryPane(calls); }
+  };
+  await showItem(Z, { _window: { ZoteroPane: { libraryView: null } } }, 22);
+  assert.deepEqual(calls, ["resolve pane", [22], "focus"]);
+});
+
+test("detached readers in Zotero 7–10 wait for a reopened main window and its item tree", async () => {
+  const { Z, showItem } = setup();
+  const calls = [];
+  let pane;
+  Z.getActiveZoteroPane = () => pane;
+  Z.openMainWindow = () => { calls.push("open"); };
+  Z.Promise = { async delay() {
+    if (!pane) pane = libraryPane(calls);
+    else {
+      pane.collectionsView = {};
+      pane.itemsView = { async waitForLoad() { calls.push("loaded"); } };
+    }
+  } };
+  await showItem(Z, { _window: {} }, 65);
+  assert.deepEqual(calls, ["open", "loaded", [65], "focus"]);
+});
+
+test("Show in Zotero reports failed selection without focusing an unrelated item", async () => {
+  const { Z, showItem } = setup();
+  const calls = [];
+  Z.Utilities.Internal = { async getActiveZoteroPaneOrOpen() {
+    return { ...libraryPane(calls), selectItem: async () => false };
+  } };
+  await assert.rejects(showItem(Z, {}, 123), /Could not select/);
+  assert.deepEqual(calls, []);
+});

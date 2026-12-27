@@ -160,11 +160,25 @@
     return sections;
   }
 
+  // The Firefox runtime in Zotero 7 predates Intl.Segmenter. Keep offsets
+  // into the original paragraph so source navigation still lands on the line.
+  function* sentenceParts(text) {
+    let index = 0;
+    for (const end of text.matchAll(/[.!?。！？]["'”’)\]]*(?:\s+|$)|[。！？]/gu)) {
+      const next = end.index + end[0].length;
+      if (/(?:\b(?:Dr|Prof|Mr|Mrs|Ms|Fig|Eq|et al|e\.g|i\.e)|\b[A-Z])\.$/i.test(text.slice(Math.max(index, next - 15), next).trim())) continue;
+      yield { index, segment: text.slice(index, next) };
+      index = next;
+    }
+    if (index < text.length) yield { index, segment: text.slice(index) };
+  }
+
   // Segment one paragraph at a time, carrying PDF coordinates through line
   // wrapping so every extracted sentence can jump back to its supporting text.
   function sentences(lines) {
     const result = [];
-    const segmenter = new Intl.Segmenter(undefined, { granularity: "sentence" });
+    const segmenter = typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "sentence" }) : null;
     let text = "", runs = [];
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -174,7 +188,7 @@
       text += line.text;
       if (!line.paragraph && lines[i + 1]?.pageIndex === line.pageIndex && text.length < 8000) continue;
       let start = 0;
-      for (const part of segmenter.segment(text)) {
+      for (const part of segmenter ? segmenter.segment(text) : sentenceParts(text)) {
         const sentence = part.segment.trim().replace(/^[•▪]\s*/, "");
         if (sentence.length < 32 || sentence.length > 440 || !/\p{L}{3}/u.test(sentence) ||
             /^(?:fig(?:ure)?\.?\s*\d|table\s+\d|https?:|doi:|arxiv:|©)/i.test(sentence)) continue;
