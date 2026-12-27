@@ -40,7 +40,7 @@
 
   function arxivOf(text) {
     const input = String(text || "").trim();
-    const labels = /\barxiv(?:\.org\/(?:abs|pdf|html)\/|\s*[:.]\s*|\s+)([a-z\d./-]+)/gi;
+    const labels = /\b(?:arxiv(?:\.org\/(?:abs|pdf|html)\/|\s*[:.]\s*|\s+)|corr[,\s]+abs\/)([a-z\d./-]+)/gi;
     const ids = [input, ...Array.from(input.matchAll(labels), m => m[1])];
     for (const id of ids) {
       const normalized = id.replace(/[./]+$/, "").replace(/\.pdf$/i, "").toLowerCase();

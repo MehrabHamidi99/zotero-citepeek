@@ -363,3 +363,28 @@ test("underlines skip uncertain links and can be switched off in one tab", () =>
   api.toggleLinks(reader);
   assert.equal(api.linksVisible(reader), true);
 });
+
+test("numbered bibliography entries survive hanging indents before the year", () => {
+  const api = adapter();
+  const lines = [
+    { text: "[13] Lee and Khan. A long title.", pageIndex: 10, rect: [108, 331, 420, 347], paragraph: true },
+    { text: "Research Journal, 7(3), 2003.", pageIndex: 10, rect: [129, 312, 415, 329] },
+    { text: "[14] Next paper. 2004.", pageIndex: 10, rect: [108, 285, 415, 305] }
+  ];
+  const entry = api.findEntry(lines, { number: 13 }, true);
+  assert.equal(entry.text, lines[0].text + " " + lines[1].text);
+  lines[1].rect[0] = 108;
+  assert.equal(api.findEntry(lines, { number: 13 }, true), undefined);
+});
+
+test("numbered internal links underline an entire group once and preserve individual targets", () => {
+  const api = adapter();
+  const chars = glyphs("See [13, 7] and Appendix A.");
+  const overlays = [[4, 6, 10], [7, 8, 8], [12, 20, 15]].map(([l, r, page]) => ({
+    type: "internal-link", position: { rects: [[l, 0, r, 1]] }, destinationPosition: position(page)
+  }));
+  const page = { chars, overlays };
+  assert.equal(JSON.stringify(api.citationRects(page)), "[[3,0,9,1]]");
+  assert.equal(api.resolveClick(page, overlays[0], [4.5, 0.5]).query.number, 13);
+  assert.equal(api.resolveClick(page, overlays[1], [7.5, 0.5]).query.number, 7);
+});

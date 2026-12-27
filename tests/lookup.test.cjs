@@ -263,3 +263,8 @@ test("related and citing filters use validated IDs, exclude the source and cache
   assert.equal(new URL(calls[0]).searchParams.get("filter"), "cites:W3162698527");
   assert.equal(new URL(calls[1]).searchParams.get("filter"), "related_to:W3162698527");
 });
+
+test("CoRR bibliography entries identify arXiv copies without matching arbitrary abs paths", () => {
+  assert.equal(parse("A. Author. A title. CoRR, abs/1412.3555, 2014.").arxivId, "1412.3555");
+  assert.equal(parse("Other index. https://example.org/abs/1412.3555").arxivId, "");
+});

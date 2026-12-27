@@ -65,6 +65,27 @@
   function citationRects(page) {
     const chars = page.chars || [];
     const seen = new Set(), rects = [];
+    // LaTeX often stores only an internal link on each numeral. Match those
+    // glyphs to bracketed markers without tinting ordinary section links.
+    const links = (page.overlays || []).filter(o =>
+      o.type === "internal-link" && o.destinationPosition && o.position?.rects);
+    const linked = [];
+    if (links.length) {
+      for (let i = 0; i < chars.length; i++) {
+        if (!"([".includes(chars[i].c)) continue;
+        const m = markerAt(chars, i);
+        if (!m || m.start !== i) continue;
+        for (let j = i + 1; j < m.end; j++) {
+          const r = chars[j].rect;
+          if (!r) continue;
+          const x = (r[0] + r[2]) / 2, y = (r[1] + r[3]) / 2;
+          if (links.some(link => link.position.rects.some(rect => contains(rect, x, y)))) {
+            linked.push(m);
+            break;
+          }
+        }
+      }
+    }
     for (const overlay of page.overlays || []) {
       if (overlay.type !== "citation" || !overlay.references?.length) continue;
       const index = overlay.word?.[0]?.offset;
@@ -75,6 +96,9 @@
         }
         continue;
       }
+      linked.push(marker);
+    }
+    for (const marker of linked) {
       if (seen.has(marker.start)) continue;
       seen.add(marker.start);
       let line;
@@ -284,8 +308,12 @@
       let text = line.text;
       for (let j = i + 1; j < Math.min(i + 12, lines.length); j++) {
         const next = lines[j];
+        // A hanging indent often makes PDF.js flag the first line of a
+        // numbered entry as its own paragraph, even before the title or year.
+        const continuation = prefix && next.rect[0] > line.rect[0] + 2;
         if (numbered.test(next.text) || heading.test(next.text) ||
-            next.pageIndex !== line.pageIndex || lines[j - 1].paragraph ||
+            next.pageIndex !== line.pageIndex || (lines[j - 1].paragraph && !continuation) ||
+            /^\d{1,4}$/.test(next.text) ||
             (!prefix && /^[\p{Lu}][\p{L}’'-]+,\s+\p{Lu}/u.test(next.text))) break;
         text += " " + next.text;
       }
