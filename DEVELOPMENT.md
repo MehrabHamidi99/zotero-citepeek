@@ -80,8 +80,9 @@ For Zotero 6, test the legacy popup and its collection picker, attachment, libra
 1. Review [GitHub Actions](https://github.com/MehrabHamidi99/zotero-citepeek/actions) and the smoke tests above.
 2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the **CitePeek 0.2.0** draft. Check the tag `v0.2.0` and the three assets `citepeek-0.2.0.xpi`, `updates.json` and `SHA256SUMS`.
 3. Leave **Set as a pre-release** unchecked. Select **Set as the latest release** if offered. Click **Publish release**. [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) cover the controls.
-4. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.
-5. Share the website URL. To reach the Zotero community, consider posting the download, supported versions and privacy information in the [Zotero Forums](https://forums.zotero.org/). A forum post is optional.
+4. Once the release is public, add its direct XPI link, supported Zotero versions and release notes to the Downloads list in `docs/index.html`. Keep older downloads available and mark only the new stable version as recommended. Update `tests/website.test.cjs`, run the tests and push the site changes.
+5. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/#downloads) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.
+6. Share the website URL. To reach the Zotero community, consider posting the download, supported versions and privacy information in the [Zotero Forums](https://forums.zotero.org/). A forum post is optional.
 
 ## Prepare a future release
 

@@ -14,7 +14,7 @@
   <header class="wrap">
     <a class="brand" href="./"><img src="icon.svg" width="33" height="33" alt="">CitePeek</a>
     <nav aria-label="Main">
-      <a href="#install">Install</a><a href="#help">FAQ</a>
+      <a href="#downloads">Downloads</a><a href="#install">Install</a><a href="#help">FAQ</a>
       <a href="https://github.com/MehrabHamidi99/zotero-citepeek">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -25,7 +25,7 @@
         <h1 id="title">Follow a citation <br>without losing <br><em>your place.</em><a href="#preview" class="ref" aria-label="View an example">[1]</a></h1>
         <p class="intro">Click a reference in your PDF. Read the abstract, explore related work, and save the arXiv PDF to a Zotero collection.</p>
         <div class="cta">
-          <a href="#install" class="button" id="get">Get CitePeek <span aria-hidden="true">↓</span></a>
+          <a href="#downloads" class="button" id="get">Get CitePeek <span aria-hidden="true">↓</span></a>
           <a class="inline" href="try-citepeek.pdf" download>Sample PDF</a>
         </div>
       </div>
@@ -43,13 +43,38 @@
         </figcaption>
       </figure>
     </section>
+    <section class="wrap downloads" id="downloads" aria-labelledby="downloads-title">
+      <div>
+        <p class="label">Zotero desktop</p>
+        <h2 id="downloads-title">Downloads</h2>
+        <p>Use the same v0.2.0 installer for Zotero 10 and 11. It also works with Zotero 6–9.</p>
+        <a class="inline" href="#install">How to install <span aria-hidden="true">↓</span></a>
+      </div>
+      <ul class="versions">
+        <li>
+          <div>
+            <h3>Zotero 10 and 11</h3>
+            <p>Recommended · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.0" aria-label="Release notes for v0.2.0">Release notes</a></p>
+          </div>
+          <a class="button" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi" aria-label="Download v0.2.0 XPI for Zotero 10 and 11">Download v0.2.0 <span aria-hidden="true">↓</span></a>
+        </li>
+        <li>
+          <div>
+            <h3>Zotero 10.0.x only</h3>
+            <p>Previous version · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.1.0" aria-label="Release notes for v0.1.0">Release notes</a></p>
+          </div>
+          <a class="button secondary" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.1.0/citepeek-0.1.0.xpi" aria-label="Download v0.1.0 XPI for Zotero 10.0.x only">Download v0.1.0 <span aria-hidden="true">↓</span></a>
+        </li>
+      </ul>
+    </section>
     <section class="install" id="install">
       <div class="wrap">
         <p class="label">Getting started</p>
         <h2>From PDF to collection</h2>
         <div class="steps">
           <section><h3><span>01</span> Get the plugin</h3>
-            <p id="release">Download the <code>.xpi</code> under <strong>Assets</strong> in the <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest">latest GitHub release</a>. One installer covers Zotero 6–11 on desktop.</p>
+            <p id="release">Download the recommended <code>.xpi</code> from <a href="#downloads">Downloads</a>. Keep the file zipped.</p>
+            <p>If Zotero 11 disabled v0.1.0, install v0.2.0 directly over it.</p>
           </section>
           <section><h3><span>02</span> Install in Zotero</h3>
             <p>Open <strong>Tools → Plugins</strong> in Zotero 7–11 or <strong>Tools → Add-ons</strong> in Zotero 6. Drag the <code>.xpi</code> file into that window and confirm. Reopen your PDF tab.</p>

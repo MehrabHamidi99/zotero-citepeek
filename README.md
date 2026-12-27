@@ -2,7 +2,7 @@
 
 Click a citation in a PDF, read the abstract and save the paper to a Zotero collection without leaving the page. CitePeek brings the reference preview workflow from [Google Scholar PDF Reader](https://chromewebstore.google.com/detail/google-scholar-pdf-reader/dahenjhkoodjbpjheillcadbppiidmhp) into Zotero's desktop reader.
 
-[Website](https://mehrabhamidi99.github.io/zotero-citepeek/) · [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) · [Practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) · [Report an issue](https://github.com/MehrabHamidi99/zotero-citepeek/issues)
+[Website](https://mehrabhamidi99.github.io/zotero-citepeek/) · [All downloads](https://mehrabhamidi99.github.io/zotero-citepeek/#downloads) · [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) · [Practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) · [Report an issue](https://github.com/MehrabHamidi99/zotero-citepeek/issues)
 
 ![CitePeek showing the title, abstract, citation links, arXiv PDF and bibliography jump for a reference in Zotero](docs/preview.png)
 

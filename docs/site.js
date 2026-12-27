@@ -23,20 +23,16 @@ async function loadRelease() {
   const response = await fetch("https://api.github.com/repos/" + repo + "/releases?per_page=20", { credentials: "omit", cache: "no-store" });
   if (!response.ok) return;
   const releases = await response.json();
-  const release = releases.find(r => !r.draft && !r.prerelease && /^v\d+\.\d+\.\d+$/.test(r.tag_name));
-  const status = document.getElementById("release");
-  if (!release) {
-    status.firstChild.textContent = "Check ";
-    return;
-  }
+  // The original Zotero 10-only build is available in Downloads, never as the default.
+  const release = releases.find(r => !r.draft && !r.prerelease && r.tag_name !== "v0.1.0" && /^v\d+\.\d+\.\d+$/.test(r.tag_name));
+  if (!release) return;
   const version = release.tag_name.slice(1);
   const filename = "citepeek-" + version + ".xpi";
   if (!release.assets.some(a => a.name === filename && a.state === "uploaded")) return;
   const link = document.createElement("a");
   link.href = "https://github.com/" + repo + "/releases/download/" + release.tag_name + "/" + filename;
   link.textContent = filename;
-  const range = version === "0.1.0" ? "10.0.x" : "6–11";
-  status.replaceChildren("Download ", link, " for Zotero " + range + " on desktop. Keep the file zipped.");
+  document.getElementById("release").replaceChildren("Download ", link, " for Zotero 6–11 on desktop. Keep the file zipped.");
   const get = document.getElementById("get");
   get.firstChild.textContent = "Download " + release.tag_name + " ";
   get.href = link.href;
