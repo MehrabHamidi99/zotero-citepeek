@@ -1,0 +1,10 @@
+.DS_Store
+/Screenshot*.png
+/node_modules/
+/dist/
+*.xpi
+.env*
+*.pem
+*.key
+*.log
+__pycache__/

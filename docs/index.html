@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preview a cited paper inside Zotero 10. Read the abstract, follow related work and save the arXiv PDF straight to a collection.">
+  <meta name="theme-color" content="#f8f8f4">
+  <title>CitePeek · Reference previews for Zotero</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="brand" href="./"><img src="icon.svg" width="33" height="33" alt="">CitePeek</a>
+    <nav aria-label="Main">
+      <a href="#install">Install</a><a href="#help">FAQ</a>
+      <a href="https://github.com/MehrabHamidi99/zotero-citepeek">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="pitch">
+        <p class="label">PDF plugin for Zotero 10</p>
+        <h1 id="title">Follow a citation <br>without losing <br><em>your place.</em><a href="#preview" class="ref" aria-label="View an example">[1]</a></h1>
+        <p class="intro">Click a reference in your PDF. Read the abstract, explore related work, and save the arXiv PDF to a Zotero collection.</p>
+        <div class="cta">
+          <a href="#install" class="button" id="get">Get CitePeek <span aria-hidden="true">↓</span></a>
+          <a class="inline" href="try-citepeek.pdf" download>Sample PDF</a>
+        </div>
+      </div>
+      <figure id="preview">
+        <a href="preview.png" id="enlarge" title="Open full-size screenshot">
+          <img src="preview.png" id="screen" alt="A citation opens a paper preview with a title, an abstract, and links in the Zotero PDF reader." width="2000" height="1208">
+        </a>
+        <figcaption>
+          <div class="views" role="group" aria-label="Choose a screenshot">
+            <button type="button" data-view="preview" aria-pressed="true">Preview</button>
+            <button type="button" data-view="save" aria-pressed="false">Save</button>
+            <button type="button" data-view="outline" aria-pressed="false">Outline</button>
+          </div>
+          <span class="figure-note">Fig. <span id="number">1</span> &nbsp; / &nbsp; Zotero 10</span>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="install" id="install">
+      <div class="wrap">
+        <p class="label">Getting started</p>
+        <h2>From PDF to collection</h2>
+        <div class="steps">
+          <section><h3><span>01</span> Get the plugin</h3>
+            <p id="release">Find the <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases">published releases</a> on GitHub or <a href="https://github.com/MehrabHamidi99/zotero-citepeek#build-from-source">build the XPI from source</a>. Use Zotero 10.0.x on desktop.</p>
+          </section>
+          <section><h3><span>02</span> Install in Zotero</h3>
+            <p>In Zotero, open <strong>Tools → Plugins</strong>. Drag the <code>.xpi</code> file into the Plugins window and confirm. Reopen your PDF tab.</p>
+          </section>
+          <section><h3><span>03</span> Follow a reference</h3>
+            <p>Open the <a href="try-citepeek.pdf" download>sample PDF</a> in Zotero. Click <strong>[1]</strong>, choose <strong>Save</strong>, pick a collection, then click <strong>Save + PDF</strong>. Press Esc to return to reading.</p>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section class="wrap help" id="help">
+      <div><p class="label">Reader guide</p><h2>Good to know</h2>
+        <a class="inline" href="https://github.com/MehrabHamidi99/zotero-citepeek/issues">Report an issue ↗</a>
+      </div>
+      <div>
+        <details><summary>What if a reference doesn’t open?</summary>
+          <p>Use the pointer tool and click once. You can also select the full reference, title or DOI, then choose <strong>CitePeek</strong>. The <strong>[+]</strong> toolbar menu lets you type a query. Scanned pages need a text layer for automatic detection.</p>
+        </details>
+        <details><summary>Which papers can I save?</summary>
+          <p>Save a record that has a DOI or an arXiv ID. When CitePeek identifies an arXiv copy, it can attach the PDF automatically. Check the match first. The picker remembers your last collection, including nested collections and editable groups.</p>
+        </details>
+        <details><summary>Can I use it without an AI model?</summary>
+          <p>Yes. The outline button beside <strong>[+]</strong> finds key sentences locally. Click any sentence to see its source. For optional generated summaries, run <a href="https://ollama.com/download">Ollama</a> on this computer and install a local text model with <code>ollama pull qwen3:0.6b</code>. Choose <strong>Local AI</strong>, select the model and click <strong>Summarize</strong>. Verify the results against the linked passages.</p>
+        </details>
+        <details><summary>Where do results come from?</summary>
+          <p>Lookups send reference text, a title or an identifier to OpenAlex, Crossref, DataCite or Europe PMC. OpenAlex supplies citation counts and related works. Coverage differs from Google Scholar. Downloads contact arXiv. These services do not receive your full PDF from CitePeek.</p>
+          <p>Local AI sends selected passages to Ollama on your machine. CitePeek has no tracking or account system. Your items, annotations and sync stay in Zotero.</p>
+        </details>
+        <details><summary>Which versions are supported?</summary>
+          <p>This release targets Zotero 10.0.x desktop. The reader was tested on macOS with Zotero 10.0.11. Windows and Linux testing is welcome. See the <a href="https://github.com/MehrabHamidi99/zotero-citepeek#reading-in-zotero">full guide</a> for usage and limitations.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span>CitePeek · Independent plugin for Zotero</span>
+    <a href="https://github.com/MehrabHamidi99/zotero-citepeek/blob/main/LICENSE">MIT license ↗</a>
+  </footer>
+</body>
+</html>

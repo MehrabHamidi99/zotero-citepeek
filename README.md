@@ -1,0 +1,70 @@
+# CitePeek for Zotero
+
+Click a citation in a PDF, read the abstract and save the paper to a Zotero collection without leaving the page. CitePeek brings the reference preview workflow from [Google Scholar PDF Reader](https://chromewebstore.google.com/detail/google-scholar-pdf-reader/dahenjhkoodjbpjheillcadbppiidmhp) into Zotero's desktop reader.
+
+[Website](https://mehrabhamidi99.github.io/zotero-citepeek/) · [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) · [Practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) · [Report an issue](https://github.com/MehrabHamidi99/zotero-citepeek/issues)
+
+![CitePeek showing the title, abstract, citation links, arXiv PDF and bibliography jump for a reference in Zotero](docs/preview.png)
+
+## Install
+
+**Supported versions** are Zotero **10.0.x** on desktop. Tested on macOS with Zotero 10.0.11. Windows and Linux reports are welcome.
+
+1. Open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and download the **`.xpi`** file under **Assets**. If there is no published release yet, [build it from source](#build-from-source).
+2. In Zotero, choose **Tools → Plugins**. Drag the downloaded XPI into the Plugins window and confirm. You can also use the gear menu and **Install Plugin From File…**. Keep the XPI intact. [Zotero's plugin guide](https://www.zotero.org/support/plugins) covers installation and removal.
+3. Open the [practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) **inside Zotero**. Click the blue **[1]** on page 1. Choose **Show more** to read the full abstract. Click the title to open the article or press **Esc** to keep reading.
+
+## Save an arXiv paper
+
+Choose **Save** in the card. Select a collection such as **My Library / Literature / Transformers**, then choose **Save + PDF**. CitePeek creates a Zotero item and attaches the arXiv PDF. The next save starts in the last collection you used. You can switch collections before confirming.
+
+![Save an arXiv PDF into a nested Zotero collection](docs/save.png)
+
+- Create collections in Zotero first. Personal and editable group libraries are supported. File permissions still apply to groups.
+- Saving requires a DOI or arXiv ID. If there is no matched arXiv copy, **Save to Zotero** adds the bibliographic record. A PDF link from a different provider opens in your browser.
+- CitePeek checks identifiers within the destination library to reuse existing items. If the item already has a PDF, CitePeek keeps that attachment. After a download failure, the record remains available and you can retry.
+- Check the title and authors before saving. When results are ambiguous, try a different match or **Edit lookup** and enter the DOI.
+
+## Reading in Zotero
+
+| To do this | Use this control |
+| --- | --- |
+| Inspect a citation | Click once with the pointer tool. Use the arrows when several references share a marker. The card stays open until dismissed. |
+| Open the bibliography | **See in References** jumps to the entry when Zotero provides its location. Use Zotero's Back button to return. |
+| Look up a missing citation | Select the full reference, DOI, arXiv ID or title and choose **CitePeek** in the selection toolbar. You can also choose **[+] → Look up a paper…**. |
+| Copy a citation before saving | **Cite** offers APA, MLA, Chicago, Harvard, IEEE and BibTeX. Formatted citations use your installed Zotero styles. |
+| Explore the literature | **Cited by** and **Related articles** show a selection of indexed works. **Versions** opens the available locations. **[+] → Cite or explore this paper** uses the parent item's metadata. |
+| Change the view | **[+]** includes Light, Dark and Night modes and a per-tab switch for citation underlines. Your annotations stay in Zotero. |
+| Follow a figure or table | Click a linked mention or a recognized plain-text label near its caption. Use Zotero's Back button to return. |
+
+### Section outlines and optional local AI
+
+The outline button next to **[+]** groups the PDF into sections and picks key sentences on your computer. Click a sentence to jump to its passage. Outlines work offline without a model.
+
+![The Zotero reading pane alongside an outline with clickable excerpts](docs/outline.png)
+
+For generated summaries, run a current version of [Ollama](https://ollama.com/download) on the same computer. Install a local text model, for example with `ollama pull qwen3:0.6b`. Open the outline, choose **Local AI**, select the model and click **Summarize**. Click each point to check the original text. Generated summaries can omit details or make mistakes. **Use excerpts** returns to the original sentences.
+
+## Data and limitations
+
+CitePeek is an independent project. It uses Zotero for your library and annotations, public indexes for discovery, and an optional local model for summaries. It does not connect to a Google account, sync with a Scholar library, or run Google's proprietary AI.
+
+- A lookup can send the selected reference, a title, author, year or identifier to [OpenAlex](https://openalex.org/), [Crossref](https://www.crossref.org/), [DataCite](https://datacite.org/) or [Europe PMC](https://europepmc.org/). These services see normal network information, including your IP address. Avoid looking up confidential text. The plugin does not upload your whole PDF to these services.
+- Metadata results are cached in memory for up to 15 minutes. Abstracts, versions and preprint matches depend on provider coverage. Citation counts come from OpenAlex and can differ from Google Scholar. Public services may limit requests. **Search Google Scholar** opens a browser search only when clicked.
+- Saving a PDF contacts arXiv. Zotero's own sync settings apply to saved items. Zotero checks GitHub for plugin updates. CitePeek has no analytics or developer-operated server.
+- **Local AI** lists models at `127.0.0.1:11434` and checks for local text support. **Summarize** sends the chosen section excerpts to that local Ollama process. No model is bundled or downloaded automatically.
+- Automatic detection works best with selectable text and a structured bibliography. Scans need OCR. If a citation is missing or the match looks wrong, use selection or manual lookup.
+
+## Build from source
+
+Download the [source ZIP](https://github.com/MehrabHamidi99/zotero-citepeek/archive/refs/heads/main.zip), extract it and open a terminal in the extracted folder. With Python 3.9 or later, run
+
+```sh
+python3 scripts/build.py
+```
+
+On Windows, `py -3 scripts/build.py` also works. Install the resulting `dist/citepeek-0.1.0.xpi` using the steps above. Building the plugin requires no third-party packages.
+
+See the [development and release guide](DEVELOPMENT.md) for testing, architecture and publishing. To report a missed reference, include your Zotero version, operating system, citation label and a public PDF link if available. Please keep private PDFs and library information out of public issues.
+
+[MIT license](LICENSE) · Unaffiliated with Zotero and Google.

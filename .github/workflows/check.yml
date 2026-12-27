@@ -1,0 +1,33 @@
+name: Check plugin
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in plugin/*.js docs/site.js; do node --check "$file"; done
+      - name: Run offline tests
+        run: node --test tests/*.test.cjs
+      - name: Build twice and verify the package
+        run: |
+          python3 scripts/build.py
+          cp dist/SHA256SUMS "$RUNNER_TEMP/checksum"
+          python3 scripts/build.py
+          cd dist
+          sha256sum --check "$RUNNER_TEMP/checksum"
+          unzip -t citepeek-*.xpi

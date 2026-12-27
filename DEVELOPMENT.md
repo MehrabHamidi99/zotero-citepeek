@@ -1,0 +1,91 @@
+# Development and release guide
+
+## How the reader works
+
+Zotero loads `plugin/bootstrap.js` and the modules it registers. The PDF reader adapter listens for clicks on Zotero's processed PDF overlays. It adds temporary underlines on rendered pages and removes listeners when a view closes. It uses internal reader APIs, so test against an actual Zotero installation before expanding the version range.
+
+```mermaid
+flowchart LR
+    PDF["PDF click or selected text"] --> Reader["reader.js"]
+    Reader --> Card["popup.js"]
+    Menu["toolbar.js"] --> Card
+    Menu --> Outline["outline.js"]
+    Outline --> Source["Linked excerpts or local Ollama summaries"]
+    Card --> Match["lookup.js"]
+    Match --> Network["tools.js · public metadata"]
+    Card --> Cite["tools.js · CSL and BibTeX"]
+    Card --> Save["library.js · collection and duplicate checks"]
+    Save --> Item["Zotero item and optional arXiv PDF"]
+```
+
+## Agent collaboration graph
+
+The initial implementation split work across three workers. The coordinator owned integration and the user-facing controls. This graph documents the development workflow. The plugin itself runs without an agent service.
+
+```mermaid
+flowchart TD
+    Lead["Coordinator · requirements and module interfaces"]
+    Lead --> R["Reader worker"]
+    Lead --> M["Lookup worker"]
+    Lead --> L["Library and outline worker"]
+    R --> Join["Coordinator · popup, tools, toolbar and integration"]
+    M --> Join
+    L --> Join
+    Join --> Tests["Offline tests and isolated Zotero checks"]
+    Tests --> Package["XPI, documentation and draft release"]
+    Package --> Publish["Maintainer reviews and publishes"]
+```
+
+### Worker briefs for future changes
+
+- **Reader** — Trace the click in Zotero's PDF viewer. Resolve numbered or author–year citations, preserve selection and annotations, and expose navigation to the bibliography. Test split views, delayed startup and teardown.
+- **Lookup** — Normalize references and rank candidate works using public metadata. Confirm identifiers, handle unavailable abstracts and test mismatches with offline fixtures. Return plain data to the card.
+- **Library and outline** — List writable destinations by stable key, check for duplicates and handle interrupted PDF downloads. Build section excerpts with source locations and keep local model use optional. Test against isolated records.
+- **Coordinator** — Check interfaces, review privacy and failure cases, integrate the popup and reader controls, and run the packaged plugin in a disposable library. Check the public files before preparing the release.
+
+## Local checks
+
+Python 3.9+ builds the XPI. Node.js 22+ runs the test suite. Neither step uses an install script or a package registry.
+
+```sh
+node --test tests/*.test.cjs
+python3 scripts/build.py
+unzip -t dist/citepeek-*.xpi
+(cd dist && shasum -a 256 -c SHA256SUMS)
+```
+
+The allowlist in `scripts/build.py` controls the contents of the deterministic XPI. Update it when adding a new module. The SHA-256 checksum is also embedded in the release update manifest.
+
+The [practice PDF](docs/try-citepeek.pdf) is already checked in. Only regeneration needs ReportLab and `python3 scripts/sample.py`. To preview the website locally run `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs`.
+
+### Test a release candidate
+
+Use a test profile with a separate data directory. Create a collection and a subcollection. Install the built XPI via **Tools → Plugins**.
+
+1. Open the practice PDF in Zotero and click **[1]**. Confirm the title is *Attention Is All You Need*. Expand the abstract, inspect **Cite**, and follow **See in References**. Use Back to return.
+2. Save to the subcollection. Confirm the arXiv PDF opens. Repeat the save and verify that one parent and one PDF remain. Confirm the destination is remembered.
+3. Test another PDF with author–year citations. Check the author, intervening text and year. Check drags, highlights, Escape, modifier clicks, split views and toggling citation underlines.
+4. Inspect the section outline offline. With local Ollama available, check a generated point against its source. With Ollama unavailable, verify that excerpts still work.
+5. Disable the plugin and check that the toolbar, decorations and click handlers are gone. Record the Zotero version and operating system alongside any issue.
+
+## Publish the first release
+
+1. Review [GitHub Actions](https://github.com/MehrabHamidi99/zotero-citepeek/actions) and the smoke tests above.
+2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the **CitePeek 0.1.0** draft. Check the tag `v0.1.0` and the three assets `citepeek-0.1.0.xpi`, `updates.json` and `SHA256SUMS`.
+3. Leave **Set as a pre-release** unchecked. Select **Set as the latest release** if offered. Click **Publish release**. [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) cover the controls.
+4. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.
+5. Share the website URL. To reach the Zotero community, consider posting the download, supported versions and privacy information in the [Zotero Forums](https://forums.zotero.org/). A forum post is optional.
+
+## Prepare a future release
+
+Bump `version` in `plugin/manifest.json`. Update the example filename in the README and write the new release notes. Commit and push the changes. Once the tests pass, build from the same clean commit and create a draft with the [GitHub CLI](https://cli.github.com/).
+
+```sh
+python3 scripts/build.py
+version=$(node -p "require('./plugin/manifest.json').version")
+gh release create "v$version" "dist/citepeek-$version.xpi" dist/updates.json dist/SHA256SUMS \
+  --title "CitePeek $version for Zotero 10" --notes-file RELEASE_NOTES.md \
+  --target "$(git rev-parse HEAD)" --draft
+```
+
+Keep the plugin ID stable. The manifest points to the latest stable release's `updates.json`. Each entry links to a versioned XPI and includes its checksum and target compatibility. Avoid replacing an already published XPI. Publish a new version instead.
