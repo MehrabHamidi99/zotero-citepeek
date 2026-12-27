@@ -11,10 +11,18 @@
     :host([data-dark]) { color-scheme:dark; --surface:#242529; --ink:#efeff3; --muted:#b9bec8;
       --line:#52545b; --link:#a5c4ff; --pill:#28416b; --wash:#31343d; --focus:#9db8ff; }
     * { box-sizing:border-box }
-    .card { background:var(--surface); border:1px solid var(--line);
+    .shade { position:fixed; inset:0; background:rgba(12,18,30,.32);
+      opacity:0; pointer-events:none; transition:opacity 220ms ease; }
+    :host([data-expanded]) .shade { opacity:1; pointer-events:auto; }
+    :host([data-dark]) .shade { background:rgba(0,0,0,.48); }
+    .card { position:relative; background:var(--surface); border:1px solid var(--line);
       box-shadow:0 7px 25px #0002,0 2px 5px #0001; border-radius:3px;
       display:flex; flex-direction:column; max-height:calc(100vh - 28px); overflow:auto;
-      overscroll-behavior:contain; overflow-wrap:anywhere; }
+      overscroll-behavior:contain; overflow-anchor:none; overflow-wrap:anywhere; scroll-padding-top:52px;
+      transition:box-shadow 220ms ease; }
+    .card:focus { outline:none; }
+    :host([data-expanded]) .card { box-shadow:0 16px 54px #0004,0 3px 10px #0002; }
+    @media(prefers-reduced-motion:reduce) { .shade, .card { transition:none; } }
     header, .row, .links, .pills, .form { display:flex; align-items:center; gap:12px; }
     header { padding:11px 12px 11px 16px; border-bottom:1px solid var(--line);
       flex:none; position:sticky; top:0; background:var(--surface); z-index:1; }
@@ -32,8 +40,8 @@
     .meta, .source { color:var(--muted); font-size:13px; margin-top:5px; }
     .meta { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
     .source { font-size:11px; }
-    .abstract { margin:7px 0 10px; white-space:pre-line; }
-    .cut { overflow:hidden; max-height:5.6em; mask-image:linear-gradient(#000 70%,transparent); }
+    .abstract { margin:7px 0 10px; white-space:pre-line; overflow:hidden; }
+    .cut { height:5.6em; mask-image:linear-gradient(#000 70%,transparent); }
     .links, .pills { flex-wrap:wrap; gap:9px 17px; padding-top:14px; }
     .links button { display:flex; align-items:center; gap:5px; }
     .links button svg { width:16px; height:16px; }
@@ -65,7 +73,8 @@
   let closeActive;
   const destinationPref = "citepeek.destination";
 
-  function place(x, y, width, height, viewportWidth, viewportHeight) {
+  function place(x, y, width, height, viewportWidth, viewportHeight, expanded = false) {
+    if (expanded) return { left: (viewportWidth - width) / 2, top: (viewportHeight - height) / 2 };
     const margin = 12, gap = 17;
     let left = Math.max(margin, Math.min(x - width / 2, viewportWidth - width - margin));
     let top = y + gap;
@@ -136,7 +145,10 @@
     }
     const showURL = url => () => CP.tools.open(url);
     el(root, "style", "", css);
+    const shade = el(root, "div", "shade");
+    shade.setAttribute("aria-hidden", "true");
     const card = el(root, "section", "card");
+    card.tabIndex = -1;
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-label", "CitePeek reference preview");
     const header = el(card, "header");
@@ -149,15 +161,32 @@
     main.setAttribute("aria-live", "polite");
     const docs = new Set([doc, sourceDoc, reader?._internalReader?._primaryView?._iframeWindow?.document,
       reader?._internalReader?._secondaryView?._iframeWindow?.document].filter(Boolean));
-    let current = 0;
+    let current = 0, collapse;
+    let motions = [];
+    function stopMotion() {
+      for (const motion of motions) motion.cancel();
+      motions = [];
+    }
+    function setExpanded(onCollapse) {
+      collapse = onCollapse;
+      host.toggleAttribute("data-expanded", !!collapse);
+      card.setAttribute("aria-modal", String(!!collapse));
+      close.title = collapse ? "Close preview" : "Close (Esc)";
+    }
+    shade.addEventListener("click", () => collapse?.());
+    shade.addEventListener("wheel", e => e.preventDefault(), { passive: false });
     function connected(token) {
       return current === token && host.isConnected && closeActive === dismiss;
     }
     function position() {
       const bounds = host.getBoundingClientRect();
-      const { left, top } = place(x, y, bounds.width, bounds.height, win.innerWidth, win.innerHeight);
+      const { left, top } = place(x, y, bounds.width, bounds.height, win.innerWidth, win.innerHeight, !!collapse);
       host.style.left = left + "px";
       host.style.top = top + "px";
+    }
+    function resize() {
+      stopMotion();
+      position();
     }
     function outside(e) {
       if (!e.composedPath().includes(host)) dismiss();
@@ -166,14 +195,25 @@
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopImmediatePropagation();
-        dismiss(true);
+        if (collapse) collapse();
+        else dismiss(true);
+      } else if (collapse && e.key === "Tab" && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        // Zotero's window handler moves focus to the toolbar before this
+        // document handler runs. The original target still identifies the control.
+        const controls = [...card.querySelectorAll("button:enabled, select:enabled, input:enabled")];
+        if (e.shiftKey) controls.reverse();
+        const next = controls.indexOf(e.composedPath()[0]) + 1;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        (controls[next] || controls[0]).focus();
       }
     }
     function dismiss(restore) {
       ++current;
       if (closeActive === dismiss) closeActive = null;
       observer?.disconnect();
-      win.removeEventListener("resize", position);
+      stopMotion();
+      win.removeEventListener("resize", resize);
       win.removeEventListener("unload", dismiss);
       for (const d of docs) {
         try {
@@ -184,11 +224,15 @@
       host.remove();
       if (restore === true) reader?.focus();
     }
-    const observer = win.ResizeObserver && new win.ResizeObserver(position);
+    // During a transition the host already sits at its destination. Re-anchoring
+    // it on each intermediate height would pull the card away from its path.
+    const observer = win.ResizeObserver && new win.ResizeObserver(() => {
+      if (!motions.length) position();
+    });
     closeActive = dismiss;
     doc.body.append(host);
     observer?.observe(host);
-    win.addEventListener("resize", position);
+    win.addEventListener("resize", resize);
     win.addEventListener("unload", dismiss);
     for (const d of docs) {
       d.addEventListener("pointerdown", outside, true);
@@ -199,6 +243,8 @@
     }
 
     function clear() {
+      stopMotion();
+      setExpanded(null);
       main.replaceChildren();
       card.scrollTop = 0;
       return ++current;
@@ -206,7 +252,7 @@
     function reveal(node) {
       win.requestAnimationFrame(() => {
         if (!node.isConnected) return;
-        position();
+        if (!motions.length) position();
         if (node.getBoundingClientRect().bottom > card.getBoundingClientRect().bottom) {
           card.scrollTop = card.scrollHeight;
         }
@@ -268,6 +314,58 @@
       }
     }
 
+    function expandable(abstract, meta, shortByline) {
+      let previewScroll = 0;
+      abstract.id = "abstract";
+      abstract.classList.add("cut");
+      const more = button(main, "Show more  ⛶", () => toggle(!collapse), "expand");
+      more.setAttribute("aria-controls", abstract.id);
+      more.setAttribute("aria-expanded", "false");
+
+      function toggle(expand) {
+        if (!more.isConnected) return;
+        // Measure the visible frame before interrupting a previous animation.
+        // Translating the card and revealing lines keeps the text at its real size.
+        const parts = [card, meta, abstract];
+        const before = parts.map(node => node.getBoundingClientRect());
+        if (expand) previewScroll = card.scrollTop;
+        stopMotion();
+        setExpanded(expand ? () => toggle(false) : null);
+        abstract.classList.toggle("cut", !expand);
+        meta.style.whiteSpace = expand ? "normal" : "";
+        meta.textContent = expand ? meta.title : shortByline;
+        more.setAttribute("aria-expanded", String(expand));
+        more.textContent = expand ? "Show less" : "Show more  ⛶";
+        position();
+        card.scrollTop = expand ? 0 : previewScroll;
+        if (expand) card.focus({ preventScroll: true });
+        // Zotero also queues a return to the PDF on Escape.
+        else win.setTimeout(() => {
+          if (!collapse && more.isConnected) more.focus({ preventScroll: true });
+        }, 0);
+        if (!card.animate || win.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+        const after = parts.map(node => node.getBoundingClientRect());
+        const timing = { duration: expand ? 260 : 210, easing: "cubic-bezier(.2,0,0,1)" };
+        motions = parts.map((node, i) => {
+          const from = { height: before[i].height + "px" };
+          const to = { height: after[i].height + "px" };
+          if (node === card) {
+            from.transform = "translate(" + (before[i].left - after[i].left) + "px," +
+              (before[i].top - after[i].top) + "px)";
+            to.transform = "none";
+          }
+          return node.animate([from, to], timing);
+        });
+        const active = motions;
+        active[0].onfinish = () => {
+          if (motions !== active) return;
+          motions = [];
+          position();
+        };
+      }
+    }
+
     function show(p, matches = [p], query = refs[refIndex].reference || p.title, back) {
       const token = clear();
       const returnHere = () => show(p, matches, query, back);
@@ -288,17 +386,7 @@
       const meta = el(main, "div", "meta", metadata(p));
       meta.title = metadata(p, true);
       const abstract = el(main, "div", "abstract", p.abstract || "No abstract available from the metadata sources.");
-      if (p.abstract && abstract.scrollHeight > 84) {
-        abstract.classList.add("cut");
-        const more = button(main, "Show more  ⛶", b => {
-          const cut = abstract.classList.toggle("cut");
-          b.setAttribute("aria-expanded", String(!cut));
-          b.textContent = cut ? "Show more  ⛶" : "Show less";
-          meta.style.whiteSpace = cut ? "" : "normal";
-          meta.textContent = cut ? metadata(p) : meta.title;
-        }, "expand");
-        more.setAttribute("aria-expanded", "false");
-      }
+      if (p.abstract && abstract.scrollHeight > 84) expandable(abstract, meta, meta.textContent);
       const actions = el(main, "div", "links");
       function symbol(b, path) {
         const svg = doc.createElementNS("http://www.w3.org/2000/svg", "svg");

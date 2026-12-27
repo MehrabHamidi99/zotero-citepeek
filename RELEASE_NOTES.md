@@ -1,17 +1,15 @@
-**One installer for Zotero 6–11 on desktop.** Download **citepeek-0.2.0.xpi** from Assets. You can install it over 0.1.0. Your saved papers, collection choices and attachments stay in Zotero.
+**Show more** now moves the reference preview to the center of the Zotero reader as the PDF gently dims. You can scroll through the abstract, cite the paper or save it without moving the PDF.
 
-### What changed
+- Choose **Show less**, click the dimmed area or press **Esc** to return to the compact preview at the citation.
+- Press **Esc** again or click **×** to close the preview.
+- The expanded card stays centered when you resize the reader. If you use reduced motion, the change is immediate.
 
-- Zotero 11 citation links, underlines and formatted citations work with the updated reader. **Show in Zotero** handles multiple library tabs and separate reader windows.
-- Zotero 7–10 share the modern reader tools, including offline section outlines and optional local AI. The plugin now handles the older click and theme controls.
-- Zotero 6 has a dedicated reader for citation popups, selected-text lookup, abstracts, bibliography jumps and saving papers with available arXiv PDFs. The outline, citation formatting and discovery tools require Zotero 7 or newer.
+The new interaction is available in Zotero 7–11. The same installer includes the existing Zotero 6 reader with its scrollable abstract.
 
 ### Install or update
 
-1. In Zotero 7–11 open **Tools → Plugins**. In Zotero 6 open **Tools → Add-ons**.
-2. Drag **citepeek-0.2.0.xpi** into that window and confirm. Restart Zotero if prompted. The other assets support update discovery and checksum verification.
-3. Open the [practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) in Zotero and click **[1]**. Select a collection and confirm the PDF save.
+If automatic updates are enabled, Zotero can update CitePeek in place. To install manually, download **citepeek-0.2.1.xpi** from Assets and drag it into **Tools → Plugins** in Zotero 7–11 or **Tools → Add-ons** in Zotero 6. Confirm the installation and reopen the PDF tab.
 
-Tested on macOS with Zotero 6.0.37, 7.0 and 7.0.32, 8.0 and 8.0.5, 9.0 and 9.0.6, 10.0 and 10.0.11, and 11.0. Windows and Linux testing is welcome. For Zotero 6, use the final 6.0.37 patch where possible.
+Tested on macOS with Zotero 7.0.32, 8.0.5, 9.0.6, 10.0.11 and 11.0.
 
-Lookups send citation information to public metadata services. Check the matched paper before saving. [Full guide](https://github.com/MehrabHamidi99/zotero-citepeek#readme) · [Website](https://mehrabhamidi99.github.io/zotero-citepeek/) · [Report an issue](https://github.com/MehrabHamidi99/zotero-citepeek/issues)
+[Downloads](https://mehrabhamidi99.github.io/zotero-citepeek/#downloads) · [Practice PDF](https://mehrabhamidi99.github.io/zotero-citepeek/try-citepeek.pdf) · [Report an issue](https://github.com/MehrabHamidi99/zotero-citepeek/issues)

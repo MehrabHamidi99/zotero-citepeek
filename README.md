@@ -42,6 +42,7 @@ These controls apply to Zotero 7–11.
 | To do this | Use this control |
 | --- | --- |
 | Inspect a citation | Click once with the pointer tool. Use the arrows when several references share a marker. The card stays open until dismissed. |
+| Read the full abstract | **Show more** centers the preview and dims the PDF. Scroll inside the preview. Choose **Show less**, click the dimmed area or press **Esc** to return to the citation. Press **Esc** again or click **×** to close. The animation follows your system’s reduced-motion setting. |
 | Open the bibliography | **See in References** jumps to the entry when Zotero provides its location. Use Zotero's Back button to return. |
 | Look up a missing citation | Select the full reference, DOI, arXiv ID or title and choose **CitePeek** in the selection toolbar. You can also choose **[+] → Look up a paper…**. |
 | Copy a citation before saving | **Cite** offers APA, MLA, Chicago, Harvard, IEEE and BibTeX. Formatted citations use your installed Zotero styles. |
@@ -75,7 +76,7 @@ Download the [source ZIP](https://github.com/MehrabHamidi99/zotero-citepeek/arch
 python3 scripts/build.py
 ```
 
-On Windows, `py -3 scripts/build.py` also works. Install the resulting `dist/citepeek-0.2.0.xpi` using the steps above. Building the plugin requires no third-party packages.
+On Windows, `py -3 scripts/build.py` also works. Install the resulting `dist/citepeek-0.2.1.xpi` using the steps above. Building the plugin requires no third-party packages.
 
 See the [development and release guide](DEVELOPMENT.md) for testing, architecture and publishing. To report a missed reference, include your Zotero version, operating system, citation label and a public PDF link if available. Please keep private PDFs and library information out of public issues.
 

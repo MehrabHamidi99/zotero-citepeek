@@ -26,6 +26,127 @@ test("the card fits near all four corners of wide and narrow readers", () => {
   assert.ok(place(500, 805, 580, 360, 1500, 820).top < 805 - 360);
 });
 
+test("expanded abstracts stay centered regardless of citation position and reader size", () => {
+  const { place } = load().popup;
+  for (const [width, height] of [[1520, 918], [511, 700], [311, 239]]) {
+    const w = Math.min(580, width - 24), h = Math.min(730, height - 28);
+    for (const [x, y] of [[0, 0], [width, height], [width * .8, 35]]) {
+      const { left, top } = place(x, y, w, h, width, height, true);
+      assert.equal(left + w / 2, width / 2);
+      assert.equal(top + h / 2, height / 2);
+    }
+  }
+});
+
+// Model only the layout and DOM events used by the popup. Zotero's own reader
+// handles the PDF scroll position in a separate iframe.
+function openPreview(t, { reduced = false, lines = 12 } = {}) {
+  const elements = [], animations = [];
+  let active, host;
+  function element(tag) {
+    const node = {
+      tag, style: {}, dataset: {}, events: {}, classList: { add() {}, toggle() {} },
+      scrollTop: 0, scrollHeight: 21 * lines, isConnected: true,
+      append() {}, prepend() {}, replaceChildren() {}, remove() { this.isConnected = false; },
+      attachShadow() { host = this; return element("shadow"); },
+      addEventListener(type, handler) { this.events[type] = handler; },
+      removeEventListener(type) { delete this.events[type]; },
+      setAttribute(name, value) { this[name] = value; },
+      toggleAttribute(name, value) { this[name] = value; },
+      querySelectorAll() { return elements.filter(n => n.tag === "button" && !n.disabled); },
+      getBoundingClientRect() {
+        return { left: parseFloat(host.style.left), top: parseFloat(host.style.top),
+          width: 580, height: host["data-expanded"] ? 615 : 345 };
+      },
+      focus() { active = this; },
+      animate(frames) {
+        const motion = { frames, cancel() { this.canceled = true; } };
+        animations.push(motion);
+        return motion;
+      }
+    };
+    elements.push(node);
+    return node;
+  }
+  const win = Object.assign(element("win"), {
+    innerWidth: 1140, innerHeight: 850, setTimeout: fn => fn(),
+    matchMedia: query => ({ matches: reduced && query.includes("reduced-motion") })
+  });
+  const doc = Object.assign(element("doc"), {
+    defaultView: win, documentElement: element("html"), body: element("body"),
+    createElement: element, createElementNS: (_, tag) => element(tag)
+  });
+  const { popup } = load({ logError: error => assert.fail(error) });
+  t.after(popup.stop);
+  popup.open({ doc, x: 110, y: 90, paper: { title: "Test", abstract: "Full abstract", authors: ["Ada Lee"] } });
+  const get = cls => elements.find(n => n.className === cls);
+  const event = { preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {}, composedPath: () => [active] };
+  const key = (key, shiftKey = false) => doc.events.keydown({ ...event, key, shiftKey });
+  const click = async cls => {
+    elements.find(n => n.className === cls && n.events.click).events.click(event);
+    await new Promise(resolve => setImmediate(resolve));
+  };
+  return { win, doc, get, click, key, host, animations, active: () => active };
+}
+
+test("Show more moves the existing card, keeps keyboard focus inside, and restores the preview on Escape", async t => {
+  const { get, click, key, host, animations, active } = openPreview(t);
+  const initial = { ...host.style };
+  get("card").scrollTop = 23;
+  await click("expand");
+  assert.equal(get("card")["aria-modal"], "true");
+  assert.equal(get("expand")["aria-expanded"], "true");
+  assert.equal(get("card").scrollTop, 0);
+  assert.equal(get("meta").textContent, "Ada Lee");
+  assert.equal(active(), get("card"));
+  assert.equal(host.style.left, "280px");
+  assert.equal(host.style.top, "117.5px");
+  assert.equal(animations[0].frames[0].transform, "translate(-268px,-10.5px)");
+  animations[0].onfinish();
+  key("Tab");
+  assert.equal(active(), get("close"));
+  key("Tab", true);
+  assert.equal(active().textContent, "Edit lookup");
+  key("Tab");
+  assert.equal(active(), get("close"));
+  key("Escape");
+  assert.deepEqual(host.style, initial);
+  assert.equal(host["data-expanded"], false);
+  assert.equal(get("expand")["aria-expanded"], "false");
+  assert.equal(get("card").scrollTop, 23);
+  assert.equal(active(), get("expand"));
+  key("Escape");
+  assert.ok(!host.isConnected);
+});
+
+test("quick toggles, backdrop clicks, resizing and switching to lookup reset any unfinished motion", async t => {
+  const { get, click, host, win, animations } = openPreview(t);
+  await click("expand");
+  await click("shade");
+  assert.equal(host["data-expanded"], false);
+  assert.ok(animations[0].canceled);
+  await click("expand");
+  animations[0].onfinish();
+  win.innerWidth = 800;
+  win.events.resize();
+  assert.ok(animations.every(motion => motion.canceled));
+  assert.equal(host.style.left, "110px");
+  assert.equal(host["data-expanded"], true);
+  await click("source");
+  assert.equal(host["data-expanded"], false);
+  assert.equal(get("card")["aria-modal"], "false");
+});
+
+test("reduced motion skips transitions, and a short abstract never needs a toggle", async t => {
+  const { click, host, animations } = openPreview(t, { reduced: true });
+  await click("expand");
+  assert.ok(host["data-expanded"]);
+  await click("expand");
+  assert.equal(host["data-expanded"], false);
+  assert.equal(animations.length, 0);
+  assert.equal(openPreview(t, { lines: 4 }).get("expand"), undefined);
+});
+
 test("collapsed bylines are compact and full bylines preserve every name", () => {
   const { metadata } = load().popup;
   const p = { authors: ["Kim Lee", "Ada Tan", "Alberto Rios", "Joe Jay", "Aly Maz"], venue: "Journal", year: "2017" };

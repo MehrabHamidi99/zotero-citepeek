@@ -75,10 +75,12 @@ Use a test profile with a separate data directory. Create a collection and a sub
 
 For Zotero 6, test the legacy popup and its collection picker, attachment, library selection and selected-text lookup. For Zotero 11, also open a PDF in a new window without a library view and verify **Show in Zotero** selects the right record. On a Windows or Linux machine, run the same tests before claiming platform-specific verification.
 
+In Zotero 7–11, click **Show more** on a long abstract. Check that the card moves smoothly to the center and the background dims. Try scrolling, tabbing between actions, resizing the window and quickly toggling the abstract. **Show less**, the dimmed area and **Esc** should restore the compact card without scrolling the PDF. Check that a second **Esc** closes it. With reduced motion enabled the card should center immediately.
+
 ## Publish a verified draft
 
 1. Review [GitHub Actions](https://github.com/MehrabHamidi99/zotero-citepeek/actions) and the smoke tests above.
-2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the **CitePeek 0.2.0** draft. Check the tag `v0.2.0` and the three assets `citepeek-0.2.0.xpi`, `updates.json` and `SHA256SUMS`.
+2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the draft. Check that the tag and XPI match the version in `plugin/manifest.json` and that the release also includes `updates.json` and `SHA256SUMS`.
 3. Leave **Set as a pre-release** unchecked. Select **Set as the latest release** if offered. Click **Publish release**. [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) cover the controls.
 4. Once the release is public, add its direct XPI link, supported Zotero versions and release notes to the Downloads list in `docs/index.html`. Keep older downloads available and mark only the new stable version as recommended. Update `tests/website.test.cjs`, run the tests and push the site changes.
 5. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/#downloads) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.

@@ -3,7 +3,7 @@
   <Description about="urn:mozilla:install-manifest">
     <em:id>citepeek@mehrabhamidi99.github.io</em:id>
     <em:name>CitePeek</em:name>
-    <em:version>0.2.0</em:version>
+    <em:version>0.2.1</em:version>
     <em:type>2</em:type>
     <em:bootstrap>true</em:bootstrap>
     <em:creator>MehrabHamidi99</em:creator>
