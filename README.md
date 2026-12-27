@@ -8,7 +8,7 @@ Click a citation in a PDF, read the abstract and save the paper to a Zotero coll
 
 ## Install or update
 
-**[Download CitePeek 0.2.0 for Zotero 6–11](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi)**. The same XPI works across these desktop releases. You can install it over 0.1.0, including after Zotero 11 disabled the older plugin.
+**[Download CitePeek 0.2.1 for Zotero 6–11](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi)**. The same XPI works across these desktop releases. You can install it over either previous version, even if Zotero 11 disabled v0.1.0.
 
 1. In **Zotero 7–11**, open **Tools → Plugins**. In **Zotero 6**, open **Tools → Add-ons**.
 2. Drag the downloaded XPI into that window and confirm. Keep the XPI intact. Restart Zotero if prompted. [Zotero's plugin guide](https://www.zotero.org/support/plugins) covers installation and removal.
