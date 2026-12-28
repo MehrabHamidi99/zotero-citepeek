@@ -69,6 +69,17 @@ test("only the current installer and matching notes are offered even without scr
   assert.ok(html.includes('aria-label="Download .xpi for CitePeek ' + current + '"'));
 });
 
+test("Add-on Market instructions are linked from the intro and work without scripts", () => {
+  const [intro, downloads] = html.split('id="downloads"');
+  assert.ok(intro.includes('href="#market"'));
+  const market = downloads.match(/<section id="market">([\s\S]*?)<\/section>/)[1];
+  for (const copy of [market, readme]) {
+    assert.ok(copy.includes("https://github.com/syt2/zotero-addons#usage"));
+    assert.ok(copy.includes("Tools → Add-on Market"));
+    assert.match(copy, /Search for .*CitePeek.*right-click.*Install.*Refresh/i);
+  }
+});
+
 test("the main button and installation guide always use the single current download", () => {
   const { get, release, installer } = simulate();
   assert.equal(installer.href, xpi(current));

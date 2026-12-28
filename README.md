@@ -8,6 +8,10 @@ Click a citation in a PDF, read the abstract and save the paper to a Zotero coll
 
 ## Install or update
 
+Already using the community plugin [Add-on Market](https://github.com/syt2/zotero-addons#usage)? In Zotero, open **Tools → Add-on Market** and search for **CitePeek**. Right-click the result and choose **Install**. If CitePeek is missing, click **Refresh** and search again.
+
+### Direct download
+
 **[Download CitePeek 0.2.1 (.xpi)](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi)** for Zotero 6–11 on desktop. You can install it over an older copy of CitePeek.
 
 1. In Zotero, open **Tools → Plugins** or **Tools → Add-ons**.

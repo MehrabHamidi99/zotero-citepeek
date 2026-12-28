@@ -29,6 +29,7 @@ h1 { font-size: clamp(2.65rem, 4.45vw, 4.1rem); line-height: 1.08; margin-bottom
 .intro { color: var(--muted); font-size: clamp(1rem, 1.28vw, 1.18rem); max-width: 25em; line-height: 1.6 }
 .cta { gap: 1rem 1.4rem; margin-top: 1.65rem; flex-wrap: wrap }
 .compat-note { margin-top: 1rem; color: var(--muted); font-size: .87rem }
+.compat-note a { display: inline-block }
 .button { background: var(--blue); border-radius: 7px; padding: .8em 1.15em; text-decoration: none; font-weight: 580; color: white }
 .button span { margin-left: .65em; font-size: 1.1em }
 .button:hover { color: white; background: #103892 }
@@ -52,12 +53,12 @@ figcaption { padding-top: 1.3rem }
 .views button[aria-pressed=true] { background: #e1eafe; color: #113ca1 }
 .install { background: #eaf0fc; padding-block: clamp(3.5rem, 5vw, 5.4rem) }
 h2 { font-size: clamp(2.1rem, 3.3vw, 3rem); margin-bottom: 1.25rem; line-height: 1.12 }
-.steps, .help { display: grid; gap: 5% }
-.steps { grid-template-columns: repeat(3, 1fr); margin-top: 2.6rem }
+.install-options, .help { display: grid; gap: 5% }
+.install-options { grid-template-columns: repeat(3, 1fr); margin-top: 2.6rem }
+#market { scroll-margin-top: 2rem }
 h3 { font-size: 1.14rem; font-weight: 620; letter-spacing: -.025em }
-.steps h3 { display: flex; gap: .7rem; align-items: center; padding: 1.15rem 0 .65rem; border-top: 1px solid #bac9df }
-h3 span { color: var(--blue) }
-.steps p, details p, .install-header p { color: var(--muted); line-height: 1.7; max-width: 65ch }
+.install-options h3 { padding: 1.15rem 0 .65rem; border-top: 1px solid #bac9df }
+.install-options p, details p, .install-header p { color: var(--muted); line-height: 1.7; max-width: 65ch }
 strong { color: var(--ink); font-weight: 590 }
 code { overflow-wrap: anywhere; color: var(--ink) }
 .help { grid-template-columns: 38% 57%; padding-block: clamp(3rem, 5vw, 5rem) }
@@ -74,12 +75,12 @@ details p { margin-top: 1rem }
 footer { padding: 1.75rem 0 2.7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; gap: 1.2rem; flex-wrap: wrap }
 @media (max-width: 920px) {
   .wrap { width: min(90%, 680px) }
-  .hero, .steps, .help { grid-template-columns: 1fr; gap: 2rem }
+  .hero, .install-options, .help { grid-template-columns: 1fr; gap: 2rem }
   .hero { padding-block: 3.5rem }
   .intro { max-width: 32em }
   h1 { font-size: clamp(3rem, 8vw, 4.1rem) }
   .cta { margin-top: 1.55rem }
-  .steps { gap: 1.3rem; margin-top: 1.75rem }
+  .install-options { gap: 1.3rem; margin-top: 1.75rem }
 }
 @media (max-width: 600px) {
   .wrap { width: 89% }
