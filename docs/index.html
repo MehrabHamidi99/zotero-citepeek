@@ -14,7 +14,7 @@
   <header class="wrap">
     <a class="brand" href="./"><img src="icon.svg" width="33" height="33" alt="">CitePeek</a>
     <nav aria-label="Main">
-      <a href="#downloads">Downloads</a><a href="#install">Install</a><a href="#help">FAQ</a>
+      <a href="#downloads">Download &amp; install</a><a href="#help">FAQ</a>
       <a href="https://github.com/MehrabHamidi99/zotero-citepeek">GitHub <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
@@ -27,7 +27,7 @@
           <a href="#downloads" class="button" id="get">Download CitePeek <span aria-hidden="true">↓</span></a>
           <a class="inline" href="try-citepeek.pdf" download>Sample PDF</a>
         </div>
-        <p class="compat-note">Zotero 7–11 on desktop · <a href="#downloads">Zotero 6 (limited features)</a></p>
+        <p class="compat-note">For Zotero 6–11 on desktop</p>
       </div>
       <figure id="preview">
         <a href="preview.png" id="enlarge" title="Open full-size screenshot">
@@ -43,54 +43,21 @@
         </figcaption>
       </figure>
     </section>
-    <section class="wrap downloads" id="downloads" aria-labelledby="downloads-title">
-      <div>
-        <h2 id="downloads-title">Downloads</h2>
-        <p>For a new installation, start with the <a href="https://www.zotero.org/download/">latest version of Zotero</a> for desktop.</p>
-        <dl class="compatibility">
-          <dt>Zotero 7–11</dt>
-          <dd>Full citation previews, expanded abstracts, citation formatting, related papers and section outlines.</dd>
-          <dt>Zotero 6 (legacy)</dt>
-          <dd>The same installer includes a simpler popup for reading abstracts and saving papers with arXiv PDFs.</dd>
-        </dl>
-        <a class="inline" href="#install">How to install <span aria-hidden="true">↓</span></a>
-      </div>
-      <div class="versions">
-        <div class="current">
+    <section class="install" id="downloads" aria-labelledby="install-title">
+      <div class="wrap" id="install">
+        <div class="install-header">
           <div>
-            <h3>CitePeek 0.2.1</h3>
-            <p>Current release · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.1" aria-label="Release notes for CitePeek 0.2.1">Release notes</a></p>
+            <h2 id="install-title">Install CitePeek 0.2.1</h2>
+            <p>One installer for Zotero 6–11 on desktop · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.1">Release notes</a></p>
           </div>
           <a id="installer" class="button" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi" aria-label="Download .xpi for CitePeek 0.2.1">Download .xpi <span aria-hidden="true">↓</span></a>
         </div>
-        <h3>Previous releases</h3>
-        <ul>
-          <li>
-            <div>
-              <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi">CitePeek 0.2.0 (.xpi)</a>
-              <p>Zotero 7–11 and limited support for Zotero 6</p>
-            </div>
-            <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.0" aria-label="Release notes for CitePeek 0.2.0">Release notes</a>
-          </li>
-          <li>
-            <div>
-              <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.1.0/citepeek-0.1.0.xpi">CitePeek 0.1.0 (.xpi)</a>
-              <p>Zotero 10.0.x only</p>
-            </div>
-            <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.1.0" aria-label="Release notes for CitePeek 0.1.0">Release notes</a>
-          </li>
-        </ul>
-      </div>
-    </section>
-    <section class="install" id="install">
-      <div class="wrap">
-        <h2>Install CitePeek</h2>
         <div class="steps">
           <section><h3><span>1</span> Download the file</h3>
             <p>Save the <a href="#downloads" id="release">current CitePeek installer</a> to your computer. Leave the <code>.xpi</code> file intact. You can install it over an older copy of CitePeek.</p>
           </section>
           <section><h3><span>2</span> Add it to Zotero</h3>
-            <p>Open <strong>Tools → Plugins</strong> in Zotero (<strong>Tools → Add-ons</strong> in Zotero 6). Drag the <code>.xpi</code> into that window and confirm. Reopen your PDF tab.</p>
+            <p>In Zotero, open <strong>Tools → Plugins</strong> or <strong>Tools → Add-ons</strong>. Drag the <code>.xpi</code> into that window and confirm. Reopen your PDF tab.</p>
           </section>
           <section><h3><span>3</span> Try a citation</h3>
             <p>Open the <a href="try-citepeek.pdf" download>sample PDF</a> in Zotero. Click <strong>[1]</strong> on page one to preview <em>Attention Is All You Need</em>. Press <strong>Esc</strong> to return to the PDF.</p>
@@ -104,23 +71,20 @@
       </div>
       <div>
         <details><summary>How do I read the full abstract?</summary>
-          <p>In Zotero 7–11, choose <strong>Show more</strong> to bring a long abstract to the center. Scroll inside the preview. Choose <strong>Show less</strong>, click the dimmed area or press <strong>Esc</strong> to return to the citation. A second <strong>Esc</strong> closes the preview. If you use reduced motion, the view changes immediately.</p>
+          <p>Scroll inside the preview. If you see <strong>Show more</strong>, click it to center the abstract and dim the PDF. Choose <strong>Show less</strong>, click the dimmed area or press <strong>Esc</strong> to return to the citation. A second <strong>Esc</strong> closes the preview.</p>
         </details>
         <details><summary>What if a reference doesn’t open?</summary>
-          <p>Use the pointer tool and click once. You can also select the full reference, title or DOI, then choose <strong>CitePeek</strong>. In Zotero 7–11 the <strong>[+]</strong> toolbar menu lets you type a query. Scanned pages need a text layer for automatic detection.</p>
+          <p>Use the pointer tool and click once. You can also select the full reference, title or DOI, then choose <strong>CitePeek</strong>. If your toolbar has a <strong>[+]</strong> menu, you can enter a search there. Scanned pages need a text layer for automatic detection.</p>
         </details>
         <details><summary>Which papers can I save?</summary>
           <p>Save a record that has a DOI or an arXiv ID. When CitePeek identifies an arXiv copy, it can attach the PDF automatically. Check the match first. The picker remembers your last collection, including nested collections and editable groups.</p>
         </details>
         <details><summary>Can I use it without an AI model?</summary>
-          <p>Yes. Previews and saves work without AI on every supported version. In Zotero 7–11, the outline button beside <strong>[+]</strong> finds key sentences locally. Click any sentence to see its source. For optional generated summaries, run <a href="https://ollama.com/download">Ollama</a> on this computer and install a local text model with <code>ollama pull qwen3:0.6b</code>. Choose <strong>Local AI</strong>, select the model and click <strong>Summarize</strong>. Verify the results against the linked passages.</p>
+          <p>Yes. You can preview citations and save papers without AI. If your toolbar includes the outline button, you can also browse key sentences and click each one to see its source. For optional generated summaries, run <a href="https://ollama.com/download">Ollama</a> on this computer and install a local text model with <code>ollama pull qwen3:0.6b</code>. Choose <strong>Local AI</strong>, select the model and click <strong>Summarize</strong>. Verify the results against the linked passages.</p>
         </details>
         <details><summary>Where do results come from?</summary>
           <p>Lookups send reference text, a title or an identifier to OpenAlex, Crossref, DataCite or Europe PMC. OpenAlex supplies citation counts and related works. Coverage differs from Google Scholar. Downloads contact arXiv. These services do not receive your full PDF from CitePeek.</p>
           <p>Local AI sends selected passages to Ollama on your machine. CitePeek has no tracking or account system. Your items, annotations and sync stay in Zotero.</p>
-        </details>
-        <details><summary>Why is Zotero 6 listed?</summary>
-          <p>Zotero 6 was the <a href="https://www.zotero.org/blog/zotero-6/">first release with a built-in PDF reader</a>. CitePeek includes a separate version of the popup for people who still use it. The collection menu appears directly in the popup. See <a href="#downloads">compatibility and downloads</a> or the <a href="https://github.com/MehrabHamidi99/zotero-citepeek#install-or-update">list of tested versions</a>.</p>
         </details>
       </div>
     </section>

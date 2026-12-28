@@ -7,6 +7,7 @@ const vm = require("node:vm");
 const root = path.join(__dirname, "../docs");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const site = fs.readFileSync(path.join(root, "site.js"), "utf8");
+const readme = fs.readFileSync(path.join(root, "../README.md"), "utf8");
 const repo = "https://github.com/MehrabHamidi99/zotero-citepeek";
 const current = "0.2.1";
 const xpi = version => repo + "/releases/download/v" + version + "/citepeek-" + version + ".xpi";
@@ -45,33 +46,27 @@ test("local links, fragments and full-size screenshot links point to existing ex
   }
 });
 
-test("the current download describes both reader versions and distinguishes legacy features", () => {
+test("the website and README show the single desktop range covered by both manifests", () => {
   const manifest = require("../plugin/manifest.json").applications.zotero;
-  const range = "Zotero " + parseInt(manifest.strict_min_version) + "–" + parseInt(manifest.strict_max_version);
-  const legacy = fs.readFileSync(path.join(root, "../legacy/install.rdf"), "utf8");
-  const legacyVersion = legacy.match(/<em:minVersion>(\d+)/)[1];
-  const [main] = html.split("Previous releases");
-  assert.ok(main.includes(range + " on desktop"));
-  assert.ok(main.includes("<dt>" + range + "</dt>"));
-  assert.ok(main.includes("Zotero " + legacyVersion + " (limited features)"));
-  assert.ok(main.includes("<dt>Zotero " + legacyVersion + " (legacy)</dt>"));
-  assert.doesNotMatch(html, /Zotero 10 and 11|Zotero 6–11/);
-  assert.ok(main.includes("<h3>CitePeek " + current + "</h3>"));
-  assert.ok(main.includes('aria-label="Download .xpi for CitePeek ' + current + '"'));
+  const rdf = fs.readFileSync(path.join(root, "../legacy/install.rdf"), "utf8");
+  const first = rdf.match(/<em:minVersion>(\d+)/)[1];
+  assert.equal(Number(rdf.match(/<em:maxVersion>(\d+)/)[1]) + 1, parseInt(manifest.strict_min_version));
+  const range = "Zotero " + first + "–" + parseInt(manifest.strict_max_version) + " on desktop";
+  const [intro, downloads] = html.split('id="downloads"');
+  for (const copy of [intro, downloads, readme]) {
+    assert.ok(copy.includes(range));
+    assert.doesNotMatch(copy, /\blegacy\b|limited features|Zotero 10\.0\.x only|Previous releases/i);
+  }
+  assert.ok(html.includes('id="install"'), "Preserve links to the installation guide");
 });
 
-test("all releases have direct downloads and matching notes even without scripts", () => {
-  const downloads = html.match(/<section [^>]*id="downloads"[^>]*>([\s\S]*?)<\/section>/)[1];
-  const [latest, archive] = downloads.split("<h3>Previous releases</h3>");
-  const previous = [...archive.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  assert.equal(previous.length, 2);
-  for (const [row, version] of [[latest, current], [previous[0], "0.2.0"], [previous[1], "0.1.0"]]) {
-    assert.ok(row.includes("CitePeek " + version));
-    assert.ok(row.includes('href="' + repo + '/releases/tag/v' + version + '"'));
-    assert.ok(row.includes('href="' + xpi(version) + '"'));
-  }
-  assert.match(previous[0], /Zotero 7–11 and limited support for Zotero 6/);
-  assert.match(previous[1], /Zotero 10\.0\.x only/);
+test("only the current installer and matching notes are offered even without scripts", () => {
+  const links = [...html.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(links.filter(url => url.endsWith(".xpi")), [xpi(current)]);
+  assert.deepEqual(links.filter(url => url.includes("/releases/tag/")), [repo + "/releases/tag/v" + current]);
+  assert.deepEqual(readme.match(/https:\/\/[^\s)]+\.xpi/g), [xpi(current)]);
+  assert.ok(html.includes("Install CitePeek " + current));
+  assert.ok(html.includes('aria-label="Download .xpi for CitePeek ' + current + '"'));
 });
 
 test("the main button and installation guide always use the single current download", () => {

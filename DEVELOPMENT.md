@@ -65,6 +65,8 @@ The [practice PDF](docs/try-citepeek.pdf) is already checked in. Only regenerati
 
 ### Test a release candidate
 
+Previous checks on macOS covered Zotero 6.0.37, 7.0, 7.0.32, 8.0, 8.0.5, 9.0, 9.0.6, 10.0, 10.0.11 and 11.0.
+
 Use a test profile with a separate data directory. Create a collection and a subcollection. Install the built XPI via **Tools → Plugins**.
 
 1. Open the practice PDF in Zotero and click **[1]**. Confirm the title is *Attention Is All You Need*. Expand the abstract, inspect **Cite**, and follow **See in References**. Use Back to return.
@@ -82,7 +84,7 @@ In Zotero 7–11, click **Show more** on a long abstract. Check that the card mo
 1. Review [GitHub Actions](https://github.com/MehrabHamidi99/zotero-citepeek/actions) and the smoke tests above.
 2. While signed in as a maintainer, open [Releases](https://github.com/MehrabHamidi99/zotero-citepeek/releases) and edit the draft. Check that the tag and XPI match the version in `plugin/manifest.json` and that the release also includes `updates.json` and `SHA256SUMS`.
 3. Leave **Set as a pre-release** unchecked. Select **Set as the latest release** if offered. Click **Publish release**. [GitHub's release instructions](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository) cover the controls.
-4. Once the release is public, update the current version, release notes and `#installer` XPI link in `docs/index.html`. Both download shortcuts use that link. Move the outgoing installer into Previous releases. Check each compatibility claim against the shipped manifests, including any limited legacy features. Update the README and `tests/website.test.cjs`, run the tests and push the site changes.
+4. Once the release is public, update the current version, release notes and `#installer` XPI link in `docs/index.html`. Both download shortcuts use that link. Keep one installer on the website and leave prior versions in GitHub Releases. Verify the supported range against both manifests in the published XPI. Update the README and `tests/website.test.cjs`, run the tests and push the site changes.
 5. Check the [public download page](https://mehrabhamidi99.github.io/zotero-citepeek/#downloads) and [update manifest](https://github.com/MehrabHamidi99/zotero-citepeek/releases/latest/download/updates.json) while signed out. Download the XPI and test the downloaded copy in Zotero.
 6. Share the website URL. To reach the Zotero community, consider posting the download, supported versions and privacy information in the [Zotero Forums](https://forums.zotero.org/). A forum post is optional.
 
