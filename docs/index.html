@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Preview a cited paper in Zotero 6–11. Read the abstract, follow related work and save the arXiv PDF straight to a collection.">
-  <meta name="theme-color" content="#f8f8f4">
+  <meta name="description" content="Click a citation in Zotero’s PDF reader to read the abstract and save the paper to a collection, including the arXiv PDF when available.">
+  <meta name="theme-color" content="#f9f9f5">
   <title>CitePeek · Reference previews for Zotero</title>
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="style.css">
@@ -21,13 +21,13 @@
   <main>
     <section class="hero wrap" aria-labelledby="title">
       <div class="pitch">
-        <p class="label">PDF plugin for Zotero 6–11</p>
-        <h1 id="title">Follow a citation <br>without losing <br><em>your place.</em><a href="#preview" class="ref" aria-label="View an example">[1]</a></h1>
-        <p class="intro">Click a reference in your PDF. Read the abstract, explore related work, and save the arXiv PDF to a Zotero collection.</p>
+        <h1 id="title">Preview cited papers in Zotero</h1>
+        <p class="intro">Click a citation in a PDF to read the abstract. Save the cited paper to a collection and attach the arXiv PDF when available.</p>
         <div class="cta">
-          <a href="#downloads" class="button" id="get">Get CitePeek <span aria-hidden="true">↓</span></a>
+          <a href="#downloads" class="button" id="get">Download CitePeek <span aria-hidden="true">↓</span></a>
           <a class="inline" href="try-citepeek.pdf" download>Sample PDF</a>
         </div>
+        <p class="compat-note">Zotero 7–11 on desktop · <a href="#downloads">Zotero 6 (limited features)</a></p>
       </div>
       <figure id="preview">
         <a href="preview.png" id="enlarge" title="Open full-size screenshot">
@@ -39,61 +39,67 @@
             <button type="button" data-view="save" aria-pressed="false">Save</button>
             <button type="button" data-view="outline" aria-pressed="false">Outline</button>
           </div>
-          <span class="figure-note">Fig. <span id="number">1</span> &nbsp; / &nbsp; Zotero 10</span>
+          <a class="figure-note" href="preview.png" id="full-size">View full size</a>
         </figcaption>
       </figure>
     </section>
     <section class="wrap downloads" id="downloads" aria-labelledby="downloads-title">
       <div>
-        <p class="label">Zotero desktop</p>
         <h2 id="downloads-title">Downloads</h2>
-        <p>Use v0.2.1 for Zotero 10 and 11. It also works with Zotero 6–9. In Zotero 7–11, <strong>Show more</strong> centers the abstract and dims the PDF.</p>
+        <p>For a new installation, start with the <a href="https://www.zotero.org/download/">latest version of Zotero</a> for desktop.</p>
+        <dl class="compatibility">
+          <dt>Zotero 7–11</dt>
+          <dd>Full citation previews, expanded abstracts, citation formatting, related papers and section outlines.</dd>
+          <dt>Zotero 6 (legacy)</dt>
+          <dd>The same installer includes a simpler popup for reading abstracts and saving papers with arXiv PDFs.</dd>
+        </dl>
         <a class="inline" href="#install">How to install <span aria-hidden="true">↓</span></a>
       </div>
-      <ul class="versions">
-        <li>
+      <div class="versions">
+        <div class="current">
           <div>
-            <h3>Zotero 10 and 11</h3>
-            <p>Recommended · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.1" aria-label="Release notes for v0.2.1">Release notes</a></p>
+            <h3>CitePeek 0.2.1</h3>
+            <p>Current release · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.1" aria-label="Release notes for CitePeek 0.2.1">Release notes</a></p>
           </div>
-          <a class="button" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi" aria-label="Download v0.2.1 XPI for Zotero 10 and 11">Download v0.2.1 <span aria-hidden="true">↓</span></a>
-        </li>
-        <li>
-          <div>
-            <h3>Zotero 10 and 11</h3>
-            <p>Previous version · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.0" aria-label="Release notes for v0.2.0">Release notes</a></p>
-          </div>
-          <a class="button secondary" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi" aria-label="Download v0.2.0 XPI for Zotero 10 and 11">Download v0.2.0 <span aria-hidden="true">↓</span></a>
-        </li>
-        <li>
-          <div>
-            <h3>Zotero 10.0.x only</h3>
-            <p>Previous version · <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.1.0" aria-label="Release notes for v0.1.0">Release notes</a></p>
-          </div>
-          <a class="button secondary" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.1.0/citepeek-0.1.0.xpi" aria-label="Download v0.1.0 XPI for Zotero 10.0.x only">Download v0.1.0 <span aria-hidden="true">↓</span></a>
-        </li>
-      </ul>
+          <a id="installer" class="button" href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi" aria-label="Download .xpi for CitePeek 0.2.1">Download .xpi <span aria-hidden="true">↓</span></a>
+        </div>
+        <h3>Previous releases</h3>
+        <ul>
+          <li>
+            <div>
+              <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.0/citepeek-0.2.0.xpi">CitePeek 0.2.0 (.xpi)</a>
+              <p>Zotero 7–11 and limited support for Zotero 6</p>
+            </div>
+            <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.2.0" aria-label="Release notes for CitePeek 0.2.0">Release notes</a>
+          </li>
+          <li>
+            <div>
+              <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.1.0/citepeek-0.1.0.xpi">CitePeek 0.1.0 (.xpi)</a>
+              <p>Zotero 10.0.x only</p>
+            </div>
+            <a href="https://github.com/MehrabHamidi99/zotero-citepeek/releases/tag/v0.1.0" aria-label="Release notes for CitePeek 0.1.0">Release notes</a>
+          </li>
+        </ul>
+      </div>
     </section>
     <section class="install" id="install">
       <div class="wrap">
-        <p class="label">Getting started</p>
-        <h2>From PDF to collection</h2>
+        <h2>Install CitePeek</h2>
         <div class="steps">
-          <section><h3><span>01</span> Get the plugin</h3>
-            <p id="release">Download the recommended <code>.xpi</code> from <a href="#downloads">Downloads</a>. Keep the file zipped.</p>
-            <p>You can install v0.2.1 over either previous version, even if Zotero 11 disabled v0.1.0.</p>
+          <section><h3><span>1</span> Download the file</h3>
+            <p>Save the <a href="#downloads" id="release">current CitePeek installer</a> to your computer. Leave the <code>.xpi</code> file intact. You can install it over an older copy of CitePeek.</p>
           </section>
-          <section><h3><span>02</span> Install in Zotero</h3>
-            <p>Open <strong>Tools → Plugins</strong> in Zotero 7–11 or <strong>Tools → Add-ons</strong> in Zotero 6. Drag the <code>.xpi</code> file into that window and confirm. Reopen your PDF tab.</p>
+          <section><h3><span>2</span> Add it to Zotero</h3>
+            <p>Open <strong>Tools → Plugins</strong> in Zotero (<strong>Tools → Add-ons</strong> in Zotero 6). Drag the <code>.xpi</code> into that window and confirm. Reopen your PDF tab.</p>
           </section>
-          <section><h3><span>03</span> Follow a reference</h3>
-            <p>Open the <a href="try-citepeek.pdf" download>sample PDF</a> in Zotero. Click <strong>[1]</strong>, choose <strong>Save</strong> and pick a collection. Confirm the PDF download. In Zotero 6, the picker appears directly in the popup. Press Esc to return to reading.</p>
+          <section><h3><span>3</span> Try a citation</h3>
+            <p>Open the <a href="try-citepeek.pdf" download>sample PDF</a> in Zotero. Click <strong>[1]</strong> on page one to preview <em>Attention Is All You Need</em>. Press <strong>Esc</strong> to return to the PDF.</p>
           </section>
         </div>
       </div>
     </section>
     <section class="wrap help" id="help">
-      <div><p class="label">Reader guide</p><h2>Good to know</h2>
+      <div><h2>FAQ</h2>
         <a class="inline" href="https://github.com/MehrabHamidi99/zotero-citepeek/issues">Report an issue ↗</a>
       </div>
       <div>
@@ -113,8 +119,8 @@
           <p>Lookups send reference text, a title or an identifier to OpenAlex, Crossref, DataCite or Europe PMC. OpenAlex supplies citation counts and related works. Coverage differs from Google Scholar. Downloads contact arXiv. These services do not receive your full PDF from CitePeek.</p>
           <p>Local AI sends selected passages to Ollama on your machine. CitePeek has no tracking or account system. Your items, annotations and sync stay in Zotero.</p>
         </details>
-        <details><summary>Which versions are supported?</summary>
-          <p>CitePeek 0.2.1 supports Zotero 6–11 on desktop. Zotero 7–11 have the full reader tools. Zotero 6 has citation previews, scrollable abstracts, selected-text lookup, bibliography links and collection saves with arXiv attachments. We tested the new abstract view with Zotero 7–11 on macOS. See the <a href="https://github.com/MehrabHamidi99/zotero-citepeek#reading-in-zotero">full guide</a> for usage and limitations.</p>
+        <details><summary>Why is Zotero 6 listed?</summary>
+          <p>Zotero 6 was the <a href="https://www.zotero.org/blog/zotero-6/">first release with a built-in PDF reader</a>. CitePeek includes a separate version of the popup for people who still use it. The collection menu appears directly in the popup. See <a href="#downloads">compatibility and downloads</a> or the <a href="https://github.com/MehrabHamidi99/zotero-citepeek#install-or-update">list of tested versions</a>.</p>
         </details>
       </div>
     </section>

@@ -6,35 +6,18 @@ const images = {
 const buttons = document.querySelectorAll(".views button");
 const screenImage = document.getElementById("screen");
 const enlarge = document.getElementById("enlarge");
-buttons.forEach((button, index) => {
+const fullSize = document.getElementById("full-size");
+buttons.forEach(button => {
   button.addEventListener("click", () => {
     const name = button.dataset.view;
     screenImage.alt = images[name];
-    screenImage.src = enlarge.href = name + ".png";
-    document.getElementById("number").textContent = index + 1;
+    screenImage.src = enlarge.href = fullSize.href = name + ".png";
     buttons.forEach(b => b.setAttribute("aria-pressed", String(button === b)));
   });
 });
 
-// Only offer binaries from this project's published, stable releases. The
-// static links remain usable if GitHub is offline or rate-limits the request.
-async function loadRelease() {
-  const repo = "MehrabHamidi99/zotero-citepeek";
-  const response = await fetch("https://api.github.com/repos/" + repo + "/releases?per_page=20", { credentials: "omit", cache: "no-store" });
-  if (!response.ok) return;
-  const releases = await response.json();
-  // The original Zotero 10-only build is available in Downloads, never as the default.
-  const release = releases.find(r => !r.draft && !r.prerelease && r.tag_name !== "v0.1.0" && /^v\d+\.\d+\.\d+$/.test(r.tag_name));
-  if (!release) return;
-  const version = release.tag_name.slice(1);
-  const filename = "citepeek-" + version + ".xpi";
-  if (!release.assets.some(a => a.name === filename && a.state === "uploaded")) return;
-  const link = document.createElement("a");
-  link.href = "https://github.com/" + repo + "/releases/download/" + release.tag_name + "/" + filename;
-  link.textContent = filename;
-  document.getElementById("release").replaceChildren("Download ", link, " for Zotero 6–11 on desktop. Keep the file zipped.");
-  const get = document.getElementById("get");
-  get.firstChild.textContent = "Download " + release.tag_name + " ";
-  get.href = link.href;
-}
-loadRelease().catch(() => {});
+// Keep every shortcut tied to the installer described in Downloads.
+// Without JavaScript both shortcuts lead to the same section.
+const installer = document.getElementById("installer");
+document.getElementById("get").href = installer.href;
+document.getElementById("release").href = installer.href;

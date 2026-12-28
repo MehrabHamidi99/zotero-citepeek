@@ -8,7 +8,7 @@ Click a citation in a PDF, read the abstract and save the paper to a Zotero coll
 
 ## Install or update
 
-**[Download CitePeek 0.2.1 for Zotero 6–11](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi)**. The same XPI works across these desktop releases. You can install it over either previous version, even if Zotero 11 disabled v0.1.0.
+**[Download CitePeek 0.2.1 (.xpi)](https://github.com/MehrabHamidi99/zotero-citepeek/releases/download/v0.2.1/citepeek-0.2.1.xpi)**. Zotero 7–11 on desktop include full citation previews, citation formatting, related papers and section outlines. The same installer includes a simpler popup for existing Zotero 6 users. For a new installation, use the [latest version of Zotero](https://www.zotero.org/download/).
 
 1. In **Zotero 7–11**, open **Tools → Plugins**. In **Zotero 6**, open **Tools → Add-ons**.
 2. Drag the downloaded XPI into that window and confirm. Keep the XPI intact. Restart Zotero if prompted. [Zotero's plugin guide](https://www.zotero.org/support/plugins) covers installation and removal.
@@ -18,9 +18,9 @@ Click a citation in a PDF, read the abstract and save the paper to a Zotero coll
 | --- | --- | --- |
 | 11 | Modern reader, including separate reader windows and library tabs | 11.0 |
 | 7–10 | Modern reader, including citation formatting, discovery and section outlines. The Night theme is available when supported by Zotero. | 7.0, 7.0.32, 8.0, 8.0.5, 9.0, 9.0.6, 10.0, 10.0.11 |
-| 6 | Citation popups, selected-text lookup, abstracts, bibliography jumps, collection saving and arXiv PDF attachments | 6.0.37 |
+| 6 (legacy) | Citation popups, selected-text lookup, abstracts, bibliography jumps, collection saving and arXiv PDF attachments | 6.0.37 |
 
-Windows and Linux testing is welcome. Use the final 6.0.37 patch for legacy installations where possible. [Zotero 6 introduced the built-in PDF reader](https://www.zotero.org/blog/zotero-6/). Earlier releases lack the reader this plugin extends.
+[Zotero 6 introduced the built-in PDF reader](https://www.zotero.org/blog/zotero-6/). Earlier releases lack the reader this plugin extends. Only the original CitePeek 0.1.0 required Zotero 10.0.x. You can install the current version over an older copy of CitePeek.
 
 ## Save an arXiv paper
 

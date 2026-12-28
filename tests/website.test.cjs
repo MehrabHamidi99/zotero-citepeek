@@ -8,83 +8,79 @@ const root = path.join(__dirname, "../docs");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 const site = fs.readFileSync(path.join(root, "site.js"), "utf8");
 const repo = "https://github.com/MehrabHamidi99/zotero-citepeek";
+const current = "0.2.1";
+const xpi = version => repo + "/releases/download/v" + version + "/citepeek-" + version + ".xpi";
 
-async function simulate(releases, ok = true) {
-  function element() {
-    return {
-      firstChild: {}, dataset: {},
-      addEventListener(event, cb) { this[event] = cb; },
-      setAttribute(name, value) { this[name] = value; },
-      replaceChildren(...children) { this.children = children; }
-    };
+function simulate() {
+  const elements = {};
+  for (const [tag, id] of html.matchAll(/<[^>]*\bid="([^"]+)"[^>]*>/g)) {
+    assert.ok(!(id in elements), "Duplicate id " + id);
+    elements[id] = { href: tag.match(/\bhref="([^"]+)"/)?.[1] };
   }
-  const elements = Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m => [m[1], element()]));
-  const buttons = [...html.matchAll(/data-view="([^"]+)"/g)].map(match => {
-    const button = element();
-    button.dataset.view = match[1];
-    return button;
-  });
-  const document = { querySelectorAll: () => buttons, getElementById: id => elements[id], createElement: element };
-  const fetch = async () => ({ ok, json: async () => releases });
-  await vm.runInNewContext(site, { document, fetch });
+  const buttons = [...html.matchAll(/data-view="([^"]+)"/g)].map(([, view]) => ({
+    dataset: { view },
+    addEventListener(event, cb) { this[event] = cb; },
+    setAttribute(name, value) { this[name] = value; }
+  }));
+  const document = { querySelectorAll: () => buttons, getElementById: id => elements[id] };
+  vm.runInNewContext(site, { document });
   return { ...elements, buttons };
 }
 
-test("local links, fragments and all gallery controls point to existing examples", async () => {
+test("local links, fragments and full-size screenshot links point to existing examples", () => {
   for (const [, url] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
     if (url.startsWith("#")) assert.ok(html.includes('id="' + url.slice(1) + '"'));
     else if (!url.startsWith("https://")) assert.ok(fs.existsSync(path.join(root, url)));
   }
-  const { buttons, enlarge, screen, number } = await simulate([]);
-  assert.equal(buttons.length, 3);
-  for (const [index, button] of buttons.entries()) {
+  const page = simulate();
+  assert.equal(page.buttons.length, 3);
+  for (const button of page.buttons) {
     button.click();
-    assert.ok(fs.existsSync(path.join(root, enlarge.href)));
-    assert.equal(screen.src, button.dataset.view + ".png");
-    assert.equal(number.textContent, index + 1);
-    assert.ok(screen.alt);
-    assert.equal(buttons.filter(b => b["aria-pressed"] === "true").length, 1);
+    assert.ok(fs.existsSync(path.join(root, page.enlarge.href)));
+    assert.equal(page.screen.src, button.dataset.view + ".png");
+    assert.equal(page.enlarge.href, page.screen.src);
+    assert.equal(page["full-size"].href, page.screen.src);
+    assert.ok(page.screen.alt);
+    assert.equal(page.buttons.filter(b => b["aria-pressed"] === "true").length, 1);
   }
 });
 
-const installer = version => ({ tag_name: "v" + version, assets: [{ name: "citepeek-" + version + ".xpi", state: "uploaded" }] });
-const stable = installer("0.2.1"), previous = installer("0.2.0"), original = installer("0.1.0");
+test("the current download describes both reader versions and distinguishes legacy features", () => {
+  const manifest = require("../plugin/manifest.json").applications.zotero;
+  const range = "Zotero " + parseInt(manifest.strict_min_version) + "–" + parseInt(manifest.strict_max_version);
+  const legacy = fs.readFileSync(path.join(root, "../legacy/install.rdf"), "utf8");
+  const legacyVersion = legacy.match(/<em:minVersion>(\d+)/)[1];
+  const [main] = html.split("Previous releases");
+  assert.ok(main.includes(range + " on desktop"));
+  assert.ok(main.includes("<dt>" + range + "</dt>"));
+  assert.ok(main.includes("Zotero " + legacyVersion + " (limited features)"));
+  assert.ok(main.includes("<dt>Zotero " + legacyVersion + " (legacy)</dt>"));
+  assert.doesNotMatch(html, /Zotero 10 and 11|Zotero 6–11/);
+  assert.ok(main.includes("<h3>CitePeek " + current + "</h3>"));
+  assert.ok(main.includes('aria-label="Download .xpi for CitePeek ' + current + '"'));
+});
 
-test("the static Downloads section lists every installer and its compatibility without JavaScript", () => {
-  assert.match(html, /<nav\b[^>]*>[\s\S]*?href="#downloads">Downloads<\/a>/);
+test("all releases have direct downloads and matching notes even without scripts", () => {
   const downloads = html.match(/<section [^>]*id="downloads"[^>]*>([\s\S]*?)<\/section>/)[1];
-  const rows = [...downloads.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  const releases = [stable, previous, original];
-  assert.equal(rows.length, releases.length);
-  for (const [i, release] of releases.entries()) {
-    const row = rows[i];
-    const support = release === original ? "Zotero 10.0.x only" : "Zotero 10 and 11";
-    assert.equal(row.includes("Recommended"), release === stable);
-    assert.ok(row.includes("<h3>" + support + "</h3>"));
-    assert.ok(row.includes('href="' + repo + '/releases/tag/' + release.tag_name + '"'));
-    assert.ok(row.includes('href="' + repo + '/releases/download/' + release.tag_name + '/' + release.assets[0].name + '"'));
-    assert.ok(row.includes("Download " + release.tag_name));
+  const [latest, archive] = downloads.split("<h3>Previous releases</h3>");
+  const previous = [...archive.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(match => match[1]);
+  assert.equal(previous.length, 2);
+  for (const [row, version] of [[latest, current], [previous[0], "0.2.0"], [previous[1], "0.1.0"]]) {
+    assert.ok(row.includes("CitePeek " + version));
+    assert.ok(row.includes('href="' + repo + '/releases/tag/v' + version + '"'));
+    assert.ok(row.includes('href="' + xpi(version) + '"'));
   }
-  assert.doesNotMatch(rows.at(-1), /Zotero 11/);
+  assert.match(previous[0], /Zotero 7–11 and limited support for Zotero 6/);
+  assert.match(previous[1], /Zotero 10\.0\.x only/);
 });
 
-test("drafts, prereleases, missing assets and API failures keep the link to all downloads", async () => {
-  for (const release of [{ draft: true }, { prerelease: true }, { assets: [] }, { tag_name: "invalid" }]) {
-    const { get } = await simulate([{ ...stable, ...release }]);
-    assert.equal(get.href, undefined);
+test("the main button and installation guide always use the single current download", () => {
+  const { get, release, installer } = simulate();
+  assert.equal(installer.href, xpi(current));
+  assert.equal(get.href, installer.href);
+  assert.equal(release.href, installer.href);
+  for (const id of ["get", "release"]) {
+    assert.ok(html.match(/<a [^>]+>/g).some(tag =>
+      tag.includes('id="' + id + '"') && tag.includes('href="#downloads"')));
   }
-  assert.equal((await simulate([], false)).get.href, undefined);
-  assert.match(html, /href="#downloads" class="button" id="get"/);
-});
-
-test("the main button and install guide link to the stable, compatible XPI", async () => {
-  const { get, release } = await simulate([{ ...stable, draft: true }, stable, previous, original]);
-  assert.equal(get.href, repo + "/releases/download/v0.2.1/citepeek-0.2.1.xpi");
-  assert.equal(release.children[1].href, get.href);
-  assert.match(release.children[2], /Zotero 6–11/);
-});
-
-test("an outdated or re-ordered API result cannot promote the Zotero 10-only build", async () => {
-  assert.equal((await simulate([original])).get.href, undefined);
-  assert.equal((await simulate([original, stable])).get.href, repo + "/releases/download/v0.2.1/citepeek-0.2.1.xpi");
 });
